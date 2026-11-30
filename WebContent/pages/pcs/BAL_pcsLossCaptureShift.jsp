@@ -456,7 +456,7 @@
 					var lossSource=jQuery('#cmbPlosSource').combobox("getValue");
 					var shiftWise=jQuery('#hdnisShiftWise').val();
 					var url = "frmPcsLoss_save.balpcs?&plosKeyid="+plosKeyid+"&pldetailsId="+pldetailsId+"&plrkKeyid="+plrkKeyid+"&fromdate="+fromdate+"&todate="+todate;
-						url += "&Availtime="+availTime+"&shiftId="+shiftId+"&cmbSelPrdHourL="+cmbSelPrdHourL+"&machieid="+machineid+"&lossSource="+lossSource+"&sourceName="+sourceName+"&shiftWise="+shiftWise;
+						url += "&Availtime="+availTime+"&shiftId="+shiftId+"&cmbSelPrdHourL="+cmbSelPrdHourL+"&machineId="+machineid+"&lossSource="+lossSource+"&sourceName="+sourceName+"&shiftWise="+shiftWise;
 					//alert(url +" urll");
 					if (plosKeyid =="" || plosKeyid ==" " || plosKeyid == 'undefined')
 						url+="&saveMode=create";
@@ -474,6 +474,19 @@
 	jQuery('#btnProductionSave').click(function() {
 		productionDataSave();
 	});
+	
+	function formatDate(date){
+		let newDate = new Date(date);
+			   
+
+		const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+		// Format DD-MMM-YYYY
+	    let formatted = String(newDate.getDate()).padStart(2, '0') + '-' +
+					            months[newDate.getMonth()] + '-' +
+					            newDate.getFullYear();
+		return formatted;
+	 }
 
 	jQuery("#btnRejSave").click(function() {
 
@@ -508,7 +521,7 @@
 		   
 	   	onSelect:function(recordid)
 			{
-		   		var date = jQuery('#dtePlosDate').datebox('getValue');
+		   		var date =formatDate(recordid);// jQuery('#dtePlosDate').datebox('getValue');
 	   			var shift = jQuery('#cmbPlosShiftid').combobox("getValue");
 	   			var cellId = jQuery('#cmbPlosCellid').combobox("getValue");
 	   			var entryDate="";
@@ -519,8 +532,8 @@
 
 	   			clearAllFields();
 	   			
-	   			lossDateEvt("dtePlosDate");
-	   			var todate = jQuery('#dtePlosDate').datebox('getValue');
+	   			lossDateEvt("dtePlosDate",date);
+	   			var todate = formatDate(recordid);//jQuery('#dtePlosDate').datebox('getValue');
 	   			//alert(todate+"MM");
 				entryDate=todate;
 	   	/*		jQuery('#spnPlosFromtime').spinner('setValue',"00:00");
@@ -539,16 +552,16 @@
 	   			jQuery("#selPprdHour").val('');
 
 	   			setFieldValue("hdnSetFromToTime","");
-	   			fnLoadHourCombo();
+	   			fnLoadHourCombo(null,date,null);
 	   			
 	   			reloadCombo("frmPcsLoss","cmbPprdProductid","combo_product.balpcs?"+"cellId="+cellId+"&entryDate="+entryDate);
 
 	   			setTimeout(function() {
-	   				checkLastShiftProduct();
+	   				checkLastShiftProduct(null,null,null,date,null);
 	   				
-		   			viewProductionGrid();
-		   			viewGrid();
-		   			viewResultGrid();
+		   			viewProductionGrid(date,null);
+		   			viewGrid(date,null,null);
+		   			viewResultGrid(date,null,null);
 		   			
 	   			},100);
 	   			
@@ -679,10 +692,10 @@ jQuery('#btnLossDelete').click(function() {
 		saveForm(formId,url);
 });
 
-function fnLoadHourCombo(){
-	var cellId = jQuery('#cmbPlosCellid').combobox("getValue");
-	var entryDate=jQuery('#dtePlosDate').datebox('getValue');
-	var shiftId = jQuery('#cmbPlosShiftid').combobox("getValue");
+function fnLoadHourCombo(cellId,entryDate,shiftId){
+	cellId = cellId ??  jQuery('#cmbPlosCellid').combobox("getValue");
+	entryDate= entryDate ?? jQuery('#dtePlosDate').datebox('getValue');
+	shiftId = shiftId ?? jQuery('#cmbPlosShiftid').combobox("getValue");
 	var ds = "&cellId="+cellId+"&entryDate="+entryDate+"&shiftId="+shiftId;	
 	reloadCombo("frmPcsLoss","cmbSelPrdHourL","combo_LossEntHourno.balpcs?"+ds);
 //	reloadCombo("frmPcsLoss","cmbPlosShiftid","shift.commonFilter?&shiftId="+shiftId);
@@ -882,7 +895,7 @@ function frmPcsLosscmbPlosCellid_onSelect(record){
 //	reloadCombo("frmPcsLoss","cmbMainLoss","combo_Loss.pcs");
 	reloadCombo("frmPcsLoss","cmbPlosLossid","combo_SubLoss.balpcs?cellId="+cellId);
 //	viewGrid();
- 	fnLoadHourCombo();
+ 	fnLoadHourCombo(cellId,null,null);
  	//
  	/*var selDurationSel = jQuery("#chkPlosDurationSel").is(':checked');
 	selDurationSel = true;
@@ -921,7 +934,7 @@ function frmPcsLosscmbPlosCellid_onSelect(record){
 		
 	enableFields("chkPprdShiftnoplan");
 	enableFields("chkPprdHourlynoplan");		
-	viewResultGrid();
+	viewResultGrid(null,null,cellid);
 }
 
 /*
@@ -988,23 +1001,30 @@ function fnValidateDateEntry(){
 
 	var currentDate = getServerDateTime();
 	var selDate = convertStringToDate(jQuery('#dtePlosDate').datebox('getValue'));
-	currentDate=currentDate.split('-');
-	 selDate=selDate.split('-');
-	 currentDate = new Date(currentDate[0], currentDate[1], currentDate[2]);
-	 selDate = new Date(selDate[0], selDate[1], selDate[2]);
+	//alert("fn:"+selDate);
+	//currentDate=currentDate.split('-');
+	// selDate=selDate.split('-');
+	 //currentDate = new Date(currentDate[0], currentDate[1], currentDate[2]);
+	 //selDate = new Date(selDate[0], selDate[1], selDate[2]);
+	   currentDate = new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate());
+
+	selDate = new Date(selDate.getFullYear(),selDate.getMonth(),selDate.getDate());
 	var nTotalDiff = getTimeDifference (currentDate,selDate);
+	//alert("nTotalDiff:"+nTotalDiff);
 	var dateDiff = nTotalDiff.convtDays;
-	currentDate_unixtime = parseInt(currentDate.getTime() / 1000);
-	selDate_unixtime = parseInt(selDate.getTime() / 1000);
+	//alert("dateDiff:"+dateDiff);
+	var currentDate_unixtime = parseInt(currentDate.getTime() / 1000);
+	var selDate_unixtime = parseInt(selDate.getTime() / 1000);
 	var timeDifference = selDate_unixtime - currentDate_unixtime;
 	timeDifference=timeDifference/24;
+	//alert("timeDifference:"+timeDifference);
 	if (timeDifference>10) {
 		//alert(timeDifference +"ll");
 		alert("You can Not Enter For more Than last 10 Days..");
 		fillWithCurrentDate(dateField);	
-		return ;
+		return false;
 	}
-	return;
+	return true;
 }
 
 
@@ -1229,7 +1249,7 @@ function frmPcsLosscmbPprdProductid_onSelect(record) 	{
 	//	reloadCombo("frmPcsLoss","cmbPprdProductid","combo_Productname.pcs?cellId="+cellId);
 //	reloadCombo("frmPcsLoss","cmbPprdProductmodel","combo_productModel.pcs?cellId="+cellId);
  //   viewRejectionGrid();
-    viewProductionGrid();
+    viewProductionGrid(null,null);
  	jQuery('#txtPprdProducedqty').val('');
 	jQuery('#txtPprdRejectedqty').val('');
 	jQuery('#txtPprdReworkqty').val('');
@@ -1724,14 +1744,14 @@ function productionDataSave(){
 	
 }
 
-function viewResultGrid(){
+function viewResultGrid(date,shift,cellId){
 
 			//var flid = jQuery("#frmPcsLoss input[id='flid']").val();			 
-	        var date=jQuery('#dtePlosDate').datebox('getValue');
-	    	var shift=jQuery('#cmbPlosShiftid').combobox('getValue');
+	        date= date ??jQuery('#dtePlosDate').datebox('getValue');
+	    	shift= shift ?? jQuery('#cmbPlosShiftid').combobox('getValue');
 			var factId = jQuery("#frmPcsLoss input[id='factory']").val();
 			var sectId = jQuery("#frmPcsLoss input[id='section']").val();
-			var cellId =jQuery('#cmbPlosCellid').combobox('getValue');
+			cellId =cellId ?? jQuery('#cmbPlosCellid').combobox('getValue');
 			
 			var dataStr="";		
 			 dataStr+= "&date="+date+"&shift="+shift+"&sectId="+sectId+"&cellId="+cellId;
@@ -1748,15 +1768,16 @@ function frmPcsLosscmbPlosLossreason_onSelect(record) {
 function frmPcsLosscmbPlosLossid_onSelect(record) { 
 	var loss= record.id;// jQuery('#cmbPlosLossid').combobox('getValue');
 	//alert("......"+loss + "..");
-	processAjaxCalls('getSubMainLossNo.pcs',"&subLossid="+record.id,'subLossMainIdSuccess','reasonLossIdError');
+	processAjaxCalls('getSubMainLossNo.balpcs',"&subLossid="+record.id,'subLossMainIdSuccess','reasonLossIdError');
 	var flId=jQuery("#frmPcsLoss input[id='flid']").val();
 	var cellid=jQuery("#frmPcsLoss input[id='cell']").val();
 	
 	var shiftId=jQuery('#cmbPlosShiftid').combobox('getValue');
 	var shifttext=jQuery('#cmbPlosShiftid').combobox('getText');
-	var hourno=getFieldValue("selPprdHour");
+	var hourno=Number(jQuery("#selPprdHour").val());//getFieldValue("selPprdHour");
 	var lossdate = jQuery('#dtePlosDate').datebox("getValue");
 	var availTime =jQuery('#txtAvailtime').val();
+	//var jhTime=jQuery("#txtPlosLosstime").val();
 	
 		//var lossName= jQuery('#"cmbPlosLossid"').text();
 		//alert("......"+availTime + ".."+hourno+"    "+lossdate);
@@ -1832,10 +1853,12 @@ function frmPcsLosscmbPlosLossid_onSelect(record) {
 		else{jQuery('#btnLink').prop('disabled',true);}*/
 		alert(loss);
 		 if(loss=="PLC/000045"){
-			 //jQuery('#btnLink').prop('disabled',false);
-			 alert(loss);
-				LoadPopUp("",'speedLoss_input.balpcs?Flid='+flId+'&cellid='+cellid+'&shiftId='+shiftId+'&shifttext='+shifttext+'&hourno='+hourno+'&lossdate='+lossdate+'&availtime='+availTime+'&jhTime='+jhTime+'&lossName=speed', true,"90%","500px","60px","20px", null, 'SPEED LOSS ENTRY',false, true,true);
-				alert(loss);
+			 jQuery('#btnLink').prop('disabled',false);
+			// alert('Flid='+flId);
+			 //alert('Flid='+flId);
+			 //alert('Flid='+flId+'&cellid='+cellid+'&shiftId='+shiftId+'&shifttext='+shifttext+'&hourno='+encodeURIComponent(hourno)+'&lossdate='+encodeURIComponent(lossdate)+'&availtime='+encodeURIComponent(availTime)+'&jhTime='+encodeURIComponent(jhTime)+'&lossName=speed');
+			//LoadPopUp("",'speedLoss_input.balpcs?Flid='+flId+'&cellid='+cellid+'&shiftId='+shiftId+'&shifttext='+shifttext+'&hourno='+hourno+'&lossdate='+lossdate+'&availtime='+availTime+'&jhTime='+jhTime+'&lossName=speed', true,"90%","500px","60px","20px", null, 'SPEED LOSS ENTRY',false, true,true);
+			//alert(loss);
 			 }
 		 else jQuery('#btnLink').prop('disabled',true);
 }
@@ -1857,7 +1880,7 @@ enableFields("txtPlosSource");
 }
 function subLossMainIdSuccess(result) { 
 
-	jQuery('#cmbMainLoss').combobox('clear');
+	//jQuery('#cmbMainLoss').combobox('clear');
 	jQuery('#cmbMainLoss').combobox('setValue',result.lossId);
 }
 function reasonLossIdSuccess(result) {
@@ -1940,9 +1963,9 @@ function frmPcsLoss_FuntLocHierarchy_SuccessCallBack(keyIds)
 	
 			
 //	viewProductionGrid();
-	viewGrid();
+	viewGrid(null,null,null);
 //	viewRejectionGrid();
-	viewResultGrid();
+	viewResultGrid(null,null,null);
 	//showAllTime();
 	
 }
@@ -2028,13 +2051,13 @@ function getAllTimeRecallSuccess(result)
 		//	alert(jQuery("#txtUnreptimehourly").val());
 		}
 }
-function checkLastShiftProduct() {
+function checkLastShiftProduct(cellId,factId,flId,entryDate,shift) {
 
-	var cellId = jQuery("#frmPcsLoss input[id='cell']").val();
-	var factId = jQuery("#frmPcsLoss input[id='factory']").val();
-	var flId=jQuery("#frmPcsLoss input[id='flid']").val();
-	var entryDate = jQuery("#dtePlosDate").datebox('getValue');
-	var shift = jQuery('#cmbPlosShiftid').combobox('getValue');
+	cellId = cellId ?? jQuery("#frmPcsLoss input[id='cell']").val();
+	factId = factId ?? jQuery("#frmPcsLoss input[id='factory']").val();
+	flId= flId ?? jQuery("#frmPcsLoss input[id='flid']").val();
+	entryDate = entryDate ?? jQuery("#dtePlosDate").datebox('getValue');
+	shift = shift ?? jQuery('#cmbPlosShiftid').combobox('getValue');
 	
 	var dataStr = "?&factId="+factId+"&cellId="+cellId+"&entryDate="+entryDate+"&shift="+shift+"&flId="+flId;
 //	alert("dataStr"+dataStr);
@@ -2097,11 +2120,11 @@ jQuery("#cmbFunctLocFact").combobox({onRequest:function(opts){
 });
 */
 
-function lossDateEvt(dateField) { 
+function lossDateEvt(dateField,date) { 
 	var currentDate = getServerDateTime();
-	var selDate=jQuery('#dtePlosDate').datebox("getValue");
-	var lossDate = jQuery('#'+dateField).datebox("getValue");
-	//alert('lossDate'+lossDate);
+	var selDate=date ?? jQuery('#dtePlosDate').datebox("getValue");
+	var lossDate = date != null ? date : jQuery('#'+dateField).datebox("getValue");
+	alert('lossDate'+lossDate);
 	if (dateField=="dtePlosFromdate")
 		lossDate = lossDate + jQuery('#spnPlosFromtime').spinner('getValue');
 	else
@@ -2224,7 +2247,7 @@ function frmPcsLosscmbPlosShiftid_onSelect(record) {
 	var calOrDat ="D";
 	fnValidateDate(calOrDat, date,shift);
 	
-	fnLoadHourCombo();
+	fnLoadHourCombo(null,null,shift);
 	
 	//alert("shift"+record.id);
 	//processAjaxCalls('getShiftEndTime.pcs',"&shiftId=",'shiftStartTimeSuccess','shiftStartTimeError');
@@ -2232,10 +2255,10 @@ function frmPcsLosscmbPlosShiftid_onSelect(record) {
 	//processAjaxCalls('getShiftStarEndTime.pcs',"&shiftId="+record.id,'shiftStartEndTimeSuccess','shiftStartEndTimeError');
 	
 	setTimeout(function() {
-		checkLastShiftProduct();
-		viewProductionGrid();
-		viewGrid();
-		viewResultGrid();
+		checkLastShiftProduct(null,null,null,null,shift);
+		viewProductionGrid(null,shift);
+		viewGrid(null,record.id,record.text);
+		viewResultGrid(null,record.id,null);
 	},100);
 //	showAllTime();
 }
@@ -2640,9 +2663,9 @@ function  getPCSShift(record)
 {
 	
 	jQuery('#cmbPlosShiftid').combobox('setValue',record.shift);
-	viewProductionGrid();
-	viewGrid();
-	checkLastShiftProduct();
+	viewProductionGrid(null,record.shift);
+	viewGrid(null,null,null);
+	checkLastShiftProduct(null,null,null,null,record.shift);
 	processAjaxCalls('getShiftStarEndTime.balpcs',"&shiftId="+record.shift,'shiftStartEndTimeSuccess','shiftStartEndTimeError');
 //	showAllTime();
 	var cellId = jQuery('#cmbPlosCellid').combobox("getValue");
@@ -2803,17 +2826,18 @@ function shiftStartEndTimeSuccess(result) {
 		//alert(result.startTime);
 	}
 var viewGridTimer = null; 
-	function viewGrid() {
+	function viewGrid(date,shiftId,shiftText) {
 		
 		clearTimeout(viewGridTimer);               // NEW
 		viewGridTimer = setTimeout(function () {   // NEW
-		
-		var ds = "?&fromdate="+jQuery('#dtePlosFromdate').datebox('getValue');
-		ds+="&shiftid="+jQuery('#cmbPlosShiftid').combobox('getValue');
-		var shift=jQuery('#cmbPlosShiftid').combobox('getText');
+		date =	date ?? jQuery('#dtePlosFromdate').datebox('getValue');
+		shiftId = shiftId ?? jQuery('#cmbPlosShiftid').combobox('getValue');
+		var ds = "?&fromdate="+ date ;
+		ds+="&shiftid="+ shiftId;
+		var shift= shiftText ?? jQuery('#cmbPlosShiftid').combobox('getText');
 		
 		var flid = jQuery("#frmPcsLoss input[id='flid']").val();
-		var todate = jQuery('#dtePlosDate').datebox('getValue');
+		var todate =date ?? jQuery('#dtePlosDate').datebox('getValue');
 		if(todate.length<11) 
 			todate = '0'+todate;
 		ds+="&flid="+flid;
@@ -2846,16 +2870,17 @@ function viewRejectionGrid() {
 			
 	}
 	
-	function viewProductionGrid() {
-		
-		var ds = "?&fromdate="+jQuery('#dtePlosDate').datebox('getValue');
-		ds+="&shiftid="+jQuery('#cmbPlosShiftid').combobox('getValue');
+	function viewProductionGrid(date,shift) {
+		date = date ?? jQuery('#dtePlosDate').datebox('getValue');
+		shift = shift ?? jQuery('#cmbPlosShiftid').combobox('getValue');
+		var ds = "?&fromdate="+ date;
+		ds+="&shiftid="+ shift;
 
 		var flid = jQuery("#frmPcsLoss input[id='flid']").val();
 		var cellId =jQuery("#frmPcsLoss input[id='cell']").val();
 		var shiftWise=jQuery("#hdnisShiftWise").val();
 //  	var todate = jQuery('#dtePlosTodate').datebox('getValue');
-		var todate = jQuery('#dtePlosDate').datebox('getValue');
+		var todate = date ?? jQuery('#dtePlosDate').datebox('getValue');
 		if(todate.length<11) 
 			todate = '0'+todate;
 			ds+="&flid="+flid;
@@ -3224,7 +3249,7 @@ function frmPcsLoss_successsCallback(result)
 	disableField("frmPcsLoss", "txtPlosProdImpQty");
 	if(result.Mode == "pcsLossCaptureSave")
 	{
-		  viewGrid();
+		  viewGrid(null,null,null);
 		  var hour = jQuery("#selPprdHour").val();
 		  hour = Number(hour) + Number(1);
 		  jQuery("#selPprdHour").val(hour);
@@ -3261,8 +3286,8 @@ function frmPcsLoss_successsCallback(result)
 	 } 
 			  */
 	//jQuery("#chkPprdShiftnoplan").attr('checked', false);
-	viewResultGrid();
-	viewProductionGrid();
+	viewResultGrid(null,null,null);
+	viewProductionGrid(null,null);
 
 	if(result.Mode == "rejectionSave")
 	{
@@ -3300,7 +3325,7 @@ function frmPcsLoss_successsCallback(result)
 
 	var rejection=result.rejection;
 	var rework = result.rework;
-	viewGrid();
+	viewGrid(null,null,null);
 
 	if(result.Mode == "productionSave")
 	{
@@ -3555,7 +3580,7 @@ function removeShiftNoplanSuccessCallback(result)
 	jQuery("#hdnPprdKeyid").val("");
 	alert(result.successData);
 	//alert("No plan removed successfully.");
-	viewProductionGrid();
+	viewProductionGrid(null,null);
 }
 
 function removeShiftNoplanSuccessCallbackError(result)
