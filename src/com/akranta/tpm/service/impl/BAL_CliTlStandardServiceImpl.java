@@ -2,9 +2,12 @@
 package com.akranta.tpm.service.impl;
 import com.akranta.tpm.dao.impl.DBActionTemplate;
 
+import java.io.File;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -81,7 +84,7 @@ public class BAL_CliTlStandardServiceImpl implements BAL_CliTlStandardsService {
 			String validationsFor;
 			validationsFor = "create";
 			
-			validations.validate(newCliTlStandards,"BAL_clitcreation",validationsFor);//com.akranta.validations.tpm.validations.clitcreation.xml - defined rules for server side validations
+			validations.validate(newCliTlStandards,"BAL_clitcreation",validationsFor);
 			List <BAL_PlmTlMultiplemethodsmst> methodslist = newCliTlStandards.getMethodDetail();
 			for(BAL_PlmTlMultiplemethodsmst multipleMethod:methodslist)
 			{
@@ -105,10 +108,13 @@ public class BAL_CliTlStandardServiceImpl implements BAL_CliTlStandardsService {
 			System.out.println("After Filling tool Values");
 			String dkeyId = cliTlStandardFormBean.getBdmDockKey();
 			//for inserting in clisCalendar procedure
-			//BAL_CliTlStandards cliTlStandards = cliTlStandardsDao.create(newCliTlStandards,dkeyId);
+		  // BAL_CliTlStandards cliTlStandards = cliTlStandardsDao.create(newCliTlStandards,dkeyId);
 			BAL_CliTlStandards cliTlStandards = cltiapi.saveCliTlStandards(newCliTlStandards,dkeyId);
- 		    cliTlStandardsDao.generateCalendar(newCliTlStandards.getClisKeyid(),newCliTlStandards.getClisStartdate(),"Y");
-
+//			String date =newCliTlStandards.getClisStartdate();
+//			newCliTlStandards.setClisStartdate(CommonFunctions.pg_getFormatDateFromDate(date));
+////			
+// 		    cliTlStandardsDao.generateCalendar(cliTlStandards.getClisKeyid(),newCliTlStandards.getClisStartdate(),"Y");
+ 		  // cliTlStandardsDao.generateCalendar(cliTlStandards.getClisKeyid(), toProcDate(newCliTlStandards.getClisStartdate()), "Y");
 			return cliTlStandards;
 		}catch (ValidationExceptions e){
 			System.out.println("validation"+e.getMessage());
@@ -700,8 +706,8 @@ public class BAL_CliTlStandardServiceImpl implements BAL_CliTlStandardsService {
 			fillValues(newCliTlStandards,oldCliTlStandards,cliTlStandardFormBean);
 			//BAL_CliTlStandards cliTlStandards = cliTlStandardsDao.update(newCliTlStandards,dkeyId);
 			BAL_CliTlStandards cliTlStandards = cltiapi.saveCliTlStandards(newCliTlStandards,dkeyId);
-			if( ! cliTlStandards.getClisFrequencyunit().equals(oldCliTlStandards.getClisFrequencyunit()) || ! cliTlStandards.getClisActivitytype().equals(oldCliTlStandards.getClisActivitytype()) )
-				cliTlStandardsDao.generateCalendar(newCliTlStandards.getClisKeyid(),newCliTlStandards.getClisStartdate(),"Y");
+//			if( ! cliTlStandards.getClisFrequencyunit().equals(oldCliTlStandards.getClisFrequencyunit()) || ! cliTlStandards.getClisActivitytype().equals(oldCliTlStandards.getClisActivitytype()) )
+//				cliTlStandardsDao.generateCalendar(newCliTlStandards.getClisKeyid(),CommonFunctions.pg_getFormatDateFromDate(newCliTlStandards.getClisStartdate()),"Y");
 			
  		   return cliTlStandards;
 			//return cliTlStandardsDao.update(newCliTlStandards);	
@@ -713,6 +719,15 @@ public class BAL_CliTlStandardServiceImpl implements BAL_CliTlStandardsService {
 		}	
 
 	}
+	
+	@Override
+	public void saveClitHowIcon(String clisKeyid, String howIcon, String userId) throws Exception {
+	   // cliTlStandardsDao.saveClitHowIcon(clisKeyid, howIcon, userId);
+		cltiapi.saveClitHowIcon(clisKeyid, howIcon, userId);
+		
+		
+	}
+	
 	//multiple1
 	@Override
 	public List<String[]> getMultipleClitList(CommonFilter commonFilter,String filePath) throws Exception {
@@ -749,6 +764,47 @@ public class BAL_CliTlStandardServiceImpl implements BAL_CliTlStandardsService {
 		comboFilter.setTableName(TableNames.TBL_GEN_TL_TRADEMST);
 		return commonFilterDao.fillComboValues(comboFilter);
 		
+	}
+	@Override
+	public List<ComboBox> getClitHowIconCombo(String iconDirPath) throws Exception {
+	    List<ComboBox> list = new ArrayList<ComboBox>();
+	    if (iconDirPath == null) {
+	        return list;
+	    }
+
+	    File dir = new File(iconDirPath);
+	    if (!dir.exists() || !dir.isDirectory()) {
+	        return list;
+	    }
+
+	    File[] files = dir.listFiles(new FilenameFilter() {
+	        @Override
+	        public boolean accept(File d, String name) {
+	            return name.toLowerCase().endsWith(".png");
+	        }
+	    });
+	    if (files == null) {
+	        return list;
+	    }
+
+	    Arrays.sort(files);
+
+	    for (File f : files) {
+	        String fileName = f.getName();
+	        String code = fileName.substring(0, fileName.lastIndexOf('.'));
+	        if (code.length() > 20) {
+	            continue;   // CLIS_HOWICON is VARCHAR(20)
+	        }
+	        
+//	        if ("Oral".equalsIgnoreCase(code)) {
+//	            continue;   
+//	        }
+	        ComboBox cb = new ComboBox();
+	        cb.setId(code);     
+	        cb.setText(code);  ;   
+	        list.add(cb);
+	    }
+	    return list;
 	}
 	
 	@Override

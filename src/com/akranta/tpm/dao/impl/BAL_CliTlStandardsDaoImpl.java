@@ -253,6 +253,51 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 		return cliTlStandards;
 	}
 	
+	
+	@Override
+	public void saveClitHowIcon(String clisKeyid, String howIcon, String userId) throws Exception {
+	    try {
+	        if (howIcon == null || howIcon.trim().isEmpty()) {
+	            return; // nothing selected on this row
+	        }
+	        if (clisKeyid == null || clisKeyid.trim().isEmpty()) {
+	            return; // safety guard
+	        }
+
+	        String safeIcon  = howIcon.trim().replace("'", "''");
+	        String safeKeyid = clisKeyid.trim().replace("'", "''");
+	        String safeUser  = (userId == null ? "" : userId.trim().replace("'", "''"));
+
+	        String checkSql = "SELECT COUNT(*) FROM BAL_CLI_TL_STANDARDS_DTL WHERE CLISDR_KEYID = '"
+	                + safeKeyid + "'";
+	        String existsCount = dbActionTemplate.getSingleValue(checkSql);
+
+	        List<String> sqls = new ArrayList<String>();
+
+	        if (existsCount != null && Integer.parseInt(existsCount) > 0) {
+	            // UPDATE
+	            String updateSql = "UPDATE BAL_CLI_TL_STANDARDS_DTL SET CLISD_HOWICN = '" + safeIcon
+	                    + "', CLISD_MODIFIEDON = CURRENT_TIMESTAMP WHERE CLISDR_KEYID = '" + safeKeyid + "'";
+	            sqls.add(updateSql);
+	        } else {
+	            // INSERT - generate key the same way every other module here does
+	            String newDtlKeyid = dbActionTemplate.getSequenceNumber(
+	                    "BAL_CLI_TL_STANDARDS_DTL", 11, "CLD", "YY", "Y");
+
+	            String insertSql = "INSERT INTO BAL_CLI_TL_STANDARDS_DTL "
+	                    + "(CLISD_KEYID, CLISDR_KEYID, CLISD_HOWICN, CLISD_CREATEDBY, CLISD_CREATEDON, CLISD_MODIFIEDON) "
+	                    + "VALUES ('" + newDtlKeyid + "', '" + safeKeyid + "', '" + safeIcon + "', '"
+	                    + safeUser + "', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)";
+	            sqls.add(insertSql);
+	        }
+
+	        dbActionTemplate.executeStatements(sqls);
+
+	    } catch (Exception e) {
+	        throw new Exception(e.getMessage());
+	    }
+	}
+	
 	@Override
 	public void deleteImage(String clisKeyid, String imgType, String refDoc) throws BusinessApplicationExceptions, Exception {
 		BAL_CliTlStandardsSql cliTlStandardsSql = new BAL_CliTlStandardsSql();
@@ -706,8 +751,8 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 
 		Object[] outParams = new Object[1];
 		System.out.println("outParams   :" + outParams);
-		dbActionTemplate.processPLSQLProcedures("CLI_PR_ADDTOCLICAL", inParamValues, outParams);
-//		dbActionTemplate.processPLSQLProcedures("CLI_PC_CALENDARINSERT.CLI_PR_ADDTOCLICAL",inParamValues,outParams);
+		dbActionTemplate.processPLSQLProceduresNew("CLI_PR_ADDTOCALICAL", inParamValues, outParams);
+	
 
 		System.out.println("outParamsAfter   :" + outParams);
 	}
@@ -808,6 +853,63 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 	}
 
 	// multiple1
+//	@Override
+//	public List<String[]> getMultipleClitList(CommonFilter commonFilter, String filePath) throws Exception {
+//	    try {
+//	        List<String> paramValues = new ArrayList<String>();
+//
+//	        String machId = CommonFunctions.isValidKeyId(commonFilter.getMachineId()) ? commonFilter.getMachineId()
+//	                : "{}";
+//	        String flId = CommonFunctions.isValidKeyId(commonFilter.getFlid()) ? commonFilter.getFlid() : "{}";
+//
+//	        paramValues.add(machId);
+//	        paramValues.add(flId);
+//
+//	        List<String[]> dataList = dbActionTemplate.processFunctionCalls("jhn_fn_getmultipleclistandards",
+//	                paramValues);
+//
+//	        // NEW: restore each row's block-diagram image to disk, same pattern as Visual SOP
+//	        String refdoctype = "CLI";
+//	        String imagetype  = "BLK";
+//	        String condSql = " IMFL_IMAGETYPE = '" + imagetype + "' AND IMFL_REFDOCTYPE = '" + refdoctype + "'";
+//	        int rIndex = 0;
+//
+//	        for (String[] row : dataList) {
+//	            if (rIndex > 0) {
+//	                // column 17 = hdnClisBlockDiagImg (filename), column 0 = hdnClisKeyid (refkeyid)
+//	                if (row.length > 17 && CommonFunctions.isValidKeyId(row[17])) {
+//	                    String fileName = filePath + row[17];
+//	                    String condSql1 = " AND IMFL_REFKEYID = '" + row[0] + "' AND " + condSql;
+//
+//	                    try {
+//	                        String countSql = "select count(*) from GEN_TL_ALLMODULEIMGFILE where 1=1 " + condSql1;
+//	                        String fileCount = dbActionTemplate.getSingleValue(countSql);
+//
+//	                        if (Integer.parseInt(fileCount) > 0) {
+//	                            dataList.get(rIndex)[17] = fileName;
+//	                        } else {
+//	                            dataList.get(rIndex)[17] = "no-image";
+//	                        }
+//
+//	                        dbActionTemplate.restoreFile1(TableNames.TBL_GEN_TL_ALLMODULEIMGFILE,
+//	                                "IMFL_BLOBIMAGE", condSql1, fileName);
+//
+//	                    } catch (Exception e) {
+//	                        if ("NO-DATA".equals(e.getMessage())) {
+//	                            dataList.get(rIndex)[17] = "no-image";
+//	                        }
+//	                    }
+//	                }
+//	            }
+//	            rIndex++;
+//	        }
+//
+//	        return dataList;
+//
+//	    } catch (Exception e) {
+//	        throw new Exception(e.getMessage());
+//	    }
+//	}
 	@Override
 	public List<String[]> getMultipleClitList(CommonFilter commonFilter, String filePath) throws Exception {
 	    try {
@@ -823,7 +925,7 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 	        List<String[]> dataList = dbActionTemplate.processFunctionCalls("jhn_fn_getmultipleclistandards",
 	                paramValues);
 
-	        // NEW: restore each row's block-diagram image to disk, same pattern as Visual SOP
+	        // block-diagram image is now at index 19 (shifted from 17 after adding How columns)
 	        String refdoctype = "CLI";
 	        String imagetype  = "BLK";
 	        String condSql = " IMFL_IMAGETYPE = '" + imagetype + "' AND IMFL_REFDOCTYPE = '" + refdoctype + "'";
@@ -831,9 +933,9 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 
 	        for (String[] row : dataList) {
 	            if (rIndex > 0) {
-	                // column 17 = hdnClisBlockDiagImg (filename), column 0 = hdnClisKeyid (refkeyid)
-	                if (row.length > 17 && CommonFunctions.isValidKeyId(row[17])) {
-	                    String fileName = filePath + row[17];
+	                // column 19 = hdnClisBlockDiagImg (filename), column 0 = hdnClisKeyid (refkeyid)
+	                if (row.length > 19 && CommonFunctions.isValidKeyId(row[19])) {
+	                    String fileName = filePath + row[19];
 	                    String condSql1 = " AND IMFL_REFKEYID = '" + row[0] + "' AND " + condSql;
 
 	                    try {
@@ -841,9 +943,9 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 	                        String fileCount = dbActionTemplate.getSingleValue(countSql);
 
 	                        if (Integer.parseInt(fileCount) > 0) {
-	                            dataList.get(rIndex)[17] = fileName;
+	                            dataList.get(rIndex)[19] = fileName;
 	                        } else {
-	                            dataList.get(rIndex)[17] = "no-image";
+	                            dataList.get(rIndex)[19] = "no-image";
 	                        }
 
 	                        dbActionTemplate.restoreFile1(TableNames.TBL_GEN_TL_ALLMODULEIMGFILE,
@@ -851,7 +953,7 @@ public class BAL_CliTlStandardsDaoImpl implements BAL_CliTlStandardsDao {
 
 	                    } catch (Exception e) {
 	                        if ("NO-DATA".equals(e.getMessage())) {
-	                            dataList.get(rIndex)[17] = "no-image";
+	                            dataList.get(rIndex)[19] = "no-image";
 	                        }
 	                    }
 	                }

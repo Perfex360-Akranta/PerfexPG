@@ -25,11 +25,13 @@ public interface BAL_JhClitCalendarDao {
 	public String save(List<String> actlst, String cellId,String mchineId, String shiftId,String createdBy,String status,String observations,String tagClass)throws Exception;
 	public String getShift(ShiftBean shiftBean) throws Exception;
 	public List<String[]> jhComplience(CommonFilter commonFilter)throws Exception;
+	public List<String []> getClitMonthlyPlan(CommonFilter commonFilter) throws Exception;
 	public Workbook jhComplienceExportExcel(CommonFilter commonFilter,
 			JSONObject tableModel, String format)throws Exception;
 	public List<String[]> getEmployeeMailList(String sectionId)throws Exception;
 	public Workbook JhExportExcel(String refId,JSONObject colmodel, String format)throws Exception;
 	public ResultSet JhExportData(String refId)throws Exception;
+	public abstract void CltiScheduleDaoImplJwt(String jwtToken);
 	
 
 

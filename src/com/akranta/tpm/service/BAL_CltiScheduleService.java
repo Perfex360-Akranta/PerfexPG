@@ -38,6 +38,8 @@ public interface BAL_CltiScheduleService {
 		public ResultSet  JhExportData(String refId)throws Exception;
 		//public List<String[]> getAlljhnfnGetScheduledArray(
 		//		CommonFilter commonFilter)throws Exception;
+		public List<String []> getClitMonthlyPlan(CommonFilter commonFilter) throws Exception;
+		public void CltiScheduleServiceImplJwt(String jwtToken);
 
 
 	}

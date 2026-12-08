@@ -280,7 +280,7 @@ function imgFormater(cellvalue, options, rowObject){
 
 		}
 
-jQuery("#btnGenQRCode").click(function(){
+/* jQuery("#btnGenQRCode").click(function(){
 	
 				var dataIDs = jQuery("#gridQrCodeList").getDataIDs();
 				for( var i = 1; i <= dataIDs.length;i++){
@@ -377,7 +377,211 @@ for( var i = 1; i <= dataIDs.length;i++){
 printWindow.document.close();
 	printWindow.print();
 
-}); 
+}); */ 
+
+
+function generateQRCode(rowId) {
+
+    var grid = jQuery("#gridQrCodeList");
+
+    var celValue = grid.jqGrid('getCell', rowId, 'MACHINENO');
+
+    var qrDiv = jQuery('#qrCodee_' + rowId);
+
+    if (!qrDiv.length || !celValue) {
+        return null;
+    }
+
+    // Reuse existing QR canvas
+    var canvas = qrDiv.find('canvas');
+
+    // Generate QR if it does not exist
+    if (!canvas.length) {
+
+        qrDiv.empty();
+
+        qrDiv.qrcode({
+            width: 100,
+            height: 100,
+            text: String(celValue)
+        });
+
+        canvas = qrDiv.find('canvas');
+    }
+
+    if (!canvas.length) {
+        return null;
+    }
+
+    return canvas.get(0).toDataURL("image/png");
+}
+
+
+jQuery("#btnGenQRCode").click(function () {
+
+    var grid = jQuery("#gridQrCodeList");
+
+    var dataIDs = grid.getDataIDs();
+
+    for (var i = 0; i < dataIDs.length; i++) {
+
+        var rowId = dataIDs[i];
+
+        var isChecked = jQuery(
+            "#selectCheckbox_" + rowId
+        ).is(':checked');
+
+        if (isChecked) {
+
+            generateQRCode(rowId);
+
+        }
+    }
+
+});
+
+
+jQuery("#btnPrntQRCode").click(function () {
+
+    var grid = jQuery("#gridQrCodeList");
+
+    var dataIDs = grid.getDataIDs();
+
+    // Open window immediately to avoid popup blocking
+    var printWindow = window.open(
+        '',
+        '',
+        'height=600,width=800'
+    );
+
+    if (!printWindow) {
+        alert("Please allow popups to print QR codes.");
+        return;
+    }
+
+    var printContent = '';
+
+    for (var i = 0; i < dataIDs.length; i++) {
+
+        var rowId = dataIDs[i];
+
+        var isChecked = jQuery(
+            "#selectCheckbox_" + rowId
+        ).is(':checked');
+
+        if (!isChecked) {
+            continue;
+        }
+
+        var celValue = grid.jqGrid(
+            'getCell', rowId, 'MACHINENO'
+        );
+
+        var mchName = grid.jqGrid(
+            'getCell', rowId, 'MACHINENAME'
+        );
+
+        var sectCode = grid.jqGrid(
+            'getCell', rowId, 'SECCODE'
+        );
+
+        var cellCode = grid.jqGrid(
+            'getCell', rowId, 'CELCODE'
+        );
+
+        // Generate or retrieve QR image
+        var img = generateQRCode(rowId);
+
+        if (!img) {
+            continue;
+        }
+
+        printContent +=
+            '<div style="margin:30px 0 30px 100px;' +
+            'text-align:center;width:250px;' +
+            'page-break-inside:avoid;">' +
+
+            '<img src="' + img + '" ' +
+            'width="100" height="100" />' +
+
+            '<p>' + celValue + ' - ' + mchName + '</p>' +
+
+            '<p>' + sectCode + ' - ' + cellCode + '</p>' +
+
+            '</div>';
+    }
+
+    if (printContent === '') {
+
+        printWindow.close();
+
+        alert("Please select at least one machine.");
+        return;
+    }
+
+    printWindow.document.open();
+
+    printWindow.document.write(
+        '<html>' +
+        '<head>' +
+        '<title>QR Code Print</title>' +
+        '</head>' +
+        '<body>' +
+        printContent +
+        '</body>' +
+        '</html>'
+    );
+
+    printWindow.document.close();
+
+    // Wait until the print document and images are ready
+    printWindow.onload = function () {
+
+        var images = printWindow.document.images;
+        var loaded = 0;
+
+        function doPrint() {
+            printWindow.focus();
+            printWindow.print();
+        }
+
+        if (images.length === 0) {
+            doPrint();
+            return;
+        }
+
+        for (var j = 0; j < images.length; j++) {
+
+            if (images[j].complete) {
+
+                loaded++;
+
+            } else {
+
+                images[j].onload = function () {
+                    loaded++;
+
+                    if (loaded === images.length) {
+                        doPrint();
+                    }
+                };
+
+                images[j].onerror = function () {
+                    loaded++;
+
+                    if (loaded === images.length) {
+                        doPrint();
+                    }
+                };
+            }
+        }
+
+        if (loaded === images.length) {
+            doPrint();
+        }
+    };
+
+});
 
 
 </script>

@@ -21,6 +21,7 @@ public interface BAL_CliTlStandardsDao {
 	public abstract BAL_CliTlStandards create(BAL_CliTlStandards cliTlStandards, String dkeyId) throws Exception;
 	public abstract BAL_CliTlStandards update(BAL_CliTlStandards cliTlStandards, String dkeyId) throws Exception;
 	public abstract BAL_CliTlStandards delete(BAL_CliTlStandards cliTlStandards) throws Exception;
+	void saveClitHowIcon(String clisKeyid, String howIcon, String userId) throws Exception;
 	public abstract List<String[]> getAlljhclitcountList(List<String> paramValues);
 	public abstract List<String[]> getAlljhclitmachinearea(String mchId);
 	public abstract List<String[]> getAlljhclitstandards(String mchId,String jhasmId);

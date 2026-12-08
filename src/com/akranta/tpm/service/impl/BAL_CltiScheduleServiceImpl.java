@@ -28,6 +28,8 @@ import com.akranta.tpm.model.BAL_JhclitCalendarModel;
 import com.akranta.tpm.model.BAL_PlmTlMultiplemethodsmst;
 import com.akranta.tpm.model.BAL_PlmTlToolsdtl;
 import com.akranta.tpm.service.BAL_CltiScheduleService;
+import com.akranta.tpm.service.api.ClitCalendarServiceApi;
+import com.akranta.tpm.service.api.FunctionCallApi;
 //import com.akranta.tpm.service.JhClitCalendarService;
 import com.akranta.tpm.utils.CommonFunctions;
 //import com.akranta.tpm.dao.impl.BAL_JhClitCalendarDaoImpl;
@@ -37,6 +39,8 @@ public  class BAL_CltiScheduleServiceImpl implements BAL_CltiScheduleService {
 	private DBActionTemplate dbActionTemplate;
 private BAL_ClitCalValidations clitCalValidations;
 private BAL_JhClitCalendarDao jhClitCalendarDao;
+private ClitCalendarServiceApi clitCalApi;
+FunctionCallApi fnCallApi;
 
 	public BAL_CltiScheduleServiceImpl(DBActionTemplate dbActionTemplate)
 	{
@@ -44,6 +48,16 @@ private BAL_JhClitCalendarDao jhClitCalendarDao;
 		jhClitCalendarDao =  new BAL_JhClitCalendarDaoImpl(dbActionTemplate);
 		clitCalValidations =  new BAL_ClitCalValidations(dbActionTemplate);
 	}
+	
+	public void CltiScheduleServiceImplJwt(String jwtToken) {
+	    try {
+	        jhClitCalendarDao.CltiScheduleDaoImplJwt(jwtToken); 
+	        clitCalApi = new ClitCalendarServiceApi(jwtToken);
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	}
+
 
 	public List<String[]> getAlljhnfnGetScheduledArray(CommonFilter commonFilter,String shiftId) throws Exception
 	{
@@ -245,7 +259,8 @@ return jhnImgList;
 	public String save(List<String> actlst, String cellId,
 			String mchineId, String shiftId,String createdBy,String status, String Observation,String tagClass) throws Exception {
 		// TODO Auto-generated method stub
-		return jhClitCalendarDao.save(actlst,cellId, mchineId,shiftId,createdBy,status,Observation,tagClass);
+		//return jhClitCalendarDao.save(actlst,cellId, mchineId,shiftId,createdBy,status,Observation,tagClass);
+		 return clitCalApi.save(actlst, cellId, mchineId, shiftId, createdBy, status, Observation, tagClass);
 	}
 
 	@Override
@@ -267,6 +282,12 @@ return jhnImgList;
 		// TODO Auto-generated method stub
 		return jhClitCalendarDao.jhComplience(commonFilter);
 	}
+	
+	@Override
+	public List<String []> getClitMonthlyPlan(CommonFilter commonFilter) throws Exception{
+		return jhClitCalendarDao.getClitMonthlyPlan(commonFilter);
+	}
+	
 
 	@Override
 	public List<String[]> getEmployeeMailList(String sectionId) throws Exception {

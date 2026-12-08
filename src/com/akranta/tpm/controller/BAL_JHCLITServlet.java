@@ -289,6 +289,17 @@ public class BAL_JHCLITServlet extends HttpServlet {
 					e.printStackTrace();
 				}
 		}
+		else if (action.equals("combo_clithowicon.baljhclit"))
+		{
+		    try {
+		        comboFilter = UIUtils.fillComboFilter(request);
+		        String iconDir = getServletContext().getRealPath("/images/how");
+		        List<ComboBox> howIcons = cliTlStandardsService.getClitHowIconCombo(iconDir);
+		        UIUtils.writeComboBox(response, howIcons, comboFilter);
+		    } catch (Exception e) {
+		        e.printStackTrace();
+		    }
+		}
 		else if(action.equals("combo_clitwhtfreq.baljhclit"))
 	    {
 	    	CommonFunctions.debugMsg("inside clitwhtfreq jh clit standarad");
@@ -1134,11 +1145,19 @@ public class BAL_JHCLITServlet extends HttpServlet {
 						
 						if(UIUtils.isValidKeyId(grid) && "clit".equals(grid))
 						{
+							System.out.println("IF BLOCK EXECUTED");
+						    System.out.println("Property File: com.akranta.tpm.resources.Jhgetclitstandards");
+						    System.out.println("Property Key: colModeljhstandard");
+
 						 out.println(UIUtils.getPropertyValue("com.akranta.tpm.resources.Jhgetclitstandards", "colModeljhstandard"));
 						 populateCommonFilter(request,"clitStandardCommonFilter",true);
 						}
 						else
 						{
+							  System.out.println("ELSE BLOCK EXECUTED");
+							    System.out.println("Property File: com.akranta.tpm.resources.Jhgetclitstandards");
+							    System.out.println("Property Key: colModelcount");
+
 //						out.println(UIUtils.getPropertyValue("com.akranta.tpm.resources.Jhgetclitstandards", "colModelmcharea"));
 							out.println(UIUtils.getPropertyValue("com.akranta.tpm.resources.Jhgetclitstandards", "colModelcount"));
 						//CommonFunctions.debugMsg("mchId........... : "+mchId);
@@ -2040,6 +2059,7 @@ public class BAL_JHCLITServlet extends HttpServlet {
 
 			            // block-diagram image temp filename for this row
 			            String rowImgFileName = nullSafe(row, "hdnClisBlockDiagImg").trim();
+			            String rowHowIcon = nullSafe(row, "hdnMulClisHowicon").trim();
 			            System.out.println("RowImage=============="+rowImgFileName);
 			            String existingKeyId = nullSafe(row, "hdnClisKeyid").trim();
 			            System.out.println("keyid=============="+existingKeyId);
@@ -2047,6 +2067,8 @@ public class BAL_JHCLITServlet extends HttpServlet {
 			            if (existingKeyId.isEmpty()) {
 			                BAL_CliTlStandards saved = cliTlStandardsService.create(bean, null, formBean);
 			                lastSavedKeyId = saved.getClisKeyid();
+			                
+			                cliTlStandardsService.saveClitHowIcon(saved.getClisKeyid(), rowHowIcon, user.getUsrm_ccno());
 
 			                // save block-diagram image against this row's newly generated key
 			                if (UIUtils.isValidKeyId(rowImgFileName)) {
@@ -2082,6 +2104,8 @@ public class BAL_JHCLITServlet extends HttpServlet {
 
 			                cliTlStandardsService.update(bean, oldBean, formBean);
 			                lastSavedKeyId = existingKeyId;
+			                
+			                cliTlStandardsService.saveClitHowIcon(existingKeyId, rowHowIcon, user.getUsrm_ccno());
 
 			                // same delete-then-reinsert pattern as Complaint Gallery's update branch
 			                if (!UIUtils.isValidKeyId(rowImgFileName)) {

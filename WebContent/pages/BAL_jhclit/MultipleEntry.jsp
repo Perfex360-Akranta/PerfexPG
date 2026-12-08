@@ -566,43 +566,52 @@ function openClitImgPanel(rid) {
 //         return gridval;
 //     }
 // }
-function getClitStdDetailsCorrected() {
-    var gridval = getGridSelectArray('ClitMultipleGrd');
-    if (!gridval || gridval == "[]" || gridval == "") return gridval;
 
-    try {
-        var selArr = JSON.parse(gridval);
+/*worked
+// function getClitStdDetailsCorrected() {
+//     var gridval = getGridSelectArray('ClitMultipleGrd');
+//     if (!gridval || gridval == "[]" || gridval == "") return gridval;
 
-        var allRowIds = jQuery("#ClitMultipleGrd").jqGrid('getDataIDs');
-        var checkedRowIds = [];
-        for (var j = 0; j < allRowIds.length; j++) {
-            if (jQuery('#jqg_ClitMultipleGrd_' + allRowIds[j]).is(':checked')) {
-                checkedRowIds.push(allRowIds[j]);
-            }
-        }
+//     try {
+//         var selArr = JSON.parse(gridval);
 
-        for (var i = 0; i < selArr.length && i < checkedRowIds.length; i++) {
-            var rid = checkedRowIds[i];
-            var storedPath = jQuery("#ClitMultipleGrd").find("tr[id='" + rid + "']").data('clitBlockDiagImg');
-            var tempPath   = jQuery("#ClitMultipleGrd").find("tr[id='" + rid + "']").data('clitBlockDiagTempPath');
-            var stored     = clitBlockDiagStore[rid];
+//         var allRowIds = jQuery("#ClitMultipleGrd").jqGrid('getDataIDs');
+//         var checkedRowIds = [];
+//         for (var j = 0; j < allRowIds.length; j++) {
+//             if (jQuery('#jqg_ClitMultipleGrd_' + allRowIds[j]).is(':checked')) {
+//                 checkedRowIds.push(allRowIds[j]);
+//             }
+//         }
 
-            if (stored) {
-                selArr[i].hdnClisBlockDiagImg = stored.file;
-                selArr[i].tempClisBlockDiagPath = stored.path;
-            } else if (storedPath) {
-                selArr[i].hdnClisBlockDiagImg = storedPath;
-                if (tempPath) selArr[i].tempClisBlockDiagPath = tempPath;
-            }
+//         for (var i = 0; i < selArr.length && i < checkedRowIds.length; i++) {
+//             var rid = checkedRowIds[i];
+//             var storedPath = jQuery("#ClitMultipleGrd").find("tr[id='" + rid + "']").data('clitBlockDiagImg');
+//             var tempPath   = jQuery("#ClitMultipleGrd").find("tr[id='" + rid + "']").data('clitBlockDiagTempPath');
+//             var stored     = clitBlockDiagStore[rid];
 
-            selArr[i].rowid = rid;
-        }
+//             if (stored) {
+//                 selArr[i].hdnClisBlockDiagImg = stored.file;
+//                 selArr[i].tempClisBlockDiagPath = stored.path;
+//             } else if (storedPath) {
+//                 selArr[i].hdnClisBlockDiagImg = storedPath;
+//                 if (tempPath) selArr[i].tempClisBlockDiagPath = tempPath;
+//             }
 
-        return JSON.stringify(selArr);
-    } catch (e) {
-        return gridval;
-    }
-}
+//             selArr[i].rowid = rid;
+//         }
+
+//         return JSON.stringify(selArr);
+//     } catch (e) {
+//         return gridval;
+//     }
+// }
+
+
+
+
+
+
+
 /* function frmMultipleClitStd_FuntLocHierarchy_SuccessCallBack(keyIds) {
     var url = jQuery("#hiddenUrl").val();
     if (keyIds.flId != undefined && keyIds.flId.trim().length > 0)
@@ -624,6 +633,55 @@ function getClitStdDetailsCorrected() {
         viewClitGrid(machId, "");
 }
  */
+ 
+ function getClitStdDetailsCorrected() {
+	    var gridval = getGridSelectArray('ClitMultipleGrd');
+	    if (!gridval || gridval == "[]" || gridval == "") return gridval;
+
+	    try {
+	        var selArr = JSON.parse(gridval);
+
+	        var allRowIds = jQuery("#ClitMultipleGrd").jqGrid('getDataIDs');
+	        var checkedRowIds = [];
+	        for (var j = 0; j < allRowIds.length; j++) {
+	            if (jQuery('#jqg_ClitMultipleGrd_' + allRowIds[j]).is(':checked')) {
+	                checkedRowIds.push(allRowIds[j]);
+	            }
+	        }
+
+	        for (var i = 0; i < selArr.length && i < checkedRowIds.length; i++) {
+	            var rid = checkedRowIds[i];
+	            var storedPath = jQuery("#ClitMultipleGrd").find("tr[id='" + rid + "']").data('clitBlockDiagImg');
+	            var tempPath   = jQuery("#ClitMultipleGrd").find("tr[id='" + rid + "']").data('clitBlockDiagTempPath');
+	            var stored     = clitBlockDiagStore[rid];
+
+	            if (stored) {
+	                selArr[i].hdnClisBlockDiagImg = stored.file;
+	                selArr[i].tempClisBlockDiagPath = stored.path;
+	            } else if (storedPath) {
+	                selArr[i].hdnClisBlockDiagImg = storedPath;
+	                if (tempPath) selArr[i].tempClisBlockDiagPath = tempPath;
+	            }
+
+	          
+	            
+	            var howSelId = "cmbMulClisHowicon_ClitMultipleGrd_" + rid;
+	            if (jQuery("#" + howSelId).length > 0) {
+	                var howVal = jQuery("#" + howSelId).combobox('getValue');
+	                if (howVal && howVal.trim() != "") {
+	                    selArr[i].hdnMulClisHowicon = howVal.trim();
+	                    selArr[i].cmbMulClisHowicon = howVal.trim();
+	                }
+	            }
+
+	            selArr[i].rowid = rid;
+	        }
+
+	        return JSON.stringify(selArr);
+	    } catch (e) {
+	        return gridval;
+	    }
+	}
  
 //mano
 function frmMultipleClitStd_FuntLocHierarchy_SuccessCallBack(keyIds) {
@@ -799,6 +857,8 @@ function addClitRow() {
         cmbMulClisActivitytype:         " ",
         hdnMulClisFrequencyunit:        " ",
         cmbMulClisFrequencyunit:        " ",
+        hdnMulClisHowicon:              " ",
+        cmbMulClisHowicon:              " ",
         hdnMulClisShiftid:              " ",
         cmbMulClisShiftid:              " ",
         txtMulClisHowmethod:            " ",
@@ -1055,6 +1115,102 @@ function ClitMultipleGrd_selectRow(rowId) {
                 lblShift.addClass('mandatory-lbl');
         }
     });
+    
+    /* var existingHowIcon = jQuery("#ClitMultipleGrd").jqGrid('getCell', rowId, "hdnMulClisHowicon");
+    jQuery("#cmbMulClisHowicon_" + jqGridId + "_" + rowId).combobox({
+        panelHeight: 'auto',
+        formatter: function (row) {
+            return '<img src="images/how/' + row.id + '.png" style="height:20px;vertical-align:middle;" /> ' + row.text;
+        },
+        onLoadSuccess: function () {
+            if (existingHowIcon && existingHowIcon.trim() != "") {
+                jQuery(this).combobox('setValue', existingHowIcon.trim());
+            }
+        }
+    }); */
+    
+// 	    var howSel = "#cmbMulClisHowicon_" + jqGridId + "_" + rowId;
+// 	    var existingHowIcon = jQuery("#ClitMultipleGrd").jqGrid('getCell', rowId, "hdnMulClisHowicon");
+	
+// 	    jQuery(howSel).combobox('textbox')
+// 	    .prop('readonly', true)
+// 	    .css({ 'cursor': 'pointer', 'background-color': '#fff' })
+// 	    .off('click.how').on('click.how', function () {
+// 	        if (jQuery(howSel).combobox('panel').is(':visible')) {
+// 	            jQuery(howSel).combobox('hidePanel');
+// 	            return;
+// 	        }
+// 	        jQuery(howSel).combobox('showPanel');
+// 	        setTimeout(function () {
+// 	            var tb    = jQuery(howSel).combobox('textbox');
+// 	            var panel = jQuery(howSel).combobox('panel');
+// 	            var tbEl  = tb.get(0);
+// 	            var opEl  = panel.offsetParent().get(0);
+// 	            if (!tbEl || !opEl) return;
+	
+// 	            var tbRect = tbEl.getBoundingClientRect();
+// 	            var opRect = opEl.getBoundingClientRect();
+	
+// 	            panel.css({
+// 	                position: 'absolute',
+// 	                top:  (tbRect.bottom - opRect.top) + 'px',
+// 	                left: (tbRect.left  - opRect.left) + 'px',
+// 	                zIndex: 99999
+// 	            });
+// 	        }, 0);
+// 	    });
+
+    var howSel = "#cmbMulClisHowicon_" + jqGridId + "_" + rowId;
+    var existingHowIcon = jQuery("#ClitMultipleGrd").jqGrid('getCell', rowId, "hdnMulClisHowicon");
+
+    jQuery(howSel).combobox({
+        panelHeight: 'auto',
+        formatter: function (row) {
+            return '<img src="images/how/' + row.id + '.png" style="height:20px;vertical-align:middle;" /> ' + row.text;
+        },
+        onLoadSuccess: function () {
+            if (existingHowIcon && existingHowIcon.trim() != "") {
+                jQuery(howSel).combobox('setValue', existingHowIcon.trim());
+                setClitHowIconView(howSel, existingHowIcon);
+            }
+        },
+//         onSelect: function (row) {
+//             setClitHowIconView(howSel, row.id);
+//             jQuery("#ClitMultipleGrd").jqGrid('setCell', rowId, "hdnMulClisHowicon", row.id);
+//             jQuery("#ClitMultipleGrd").jqGrid('setCell', rowId, "cmbMulClisHowicon", row.id);
+//         }
+        onSelect: function (row) {
+            setClitHowIconView(howSel, row.id);
+        }
+    });
+
+    jQuery(howSel).combobox('textbox')
+    .prop('readonly', true)
+    .css({ 'cursor': 'pointer', 'background-color': '#fff' })
+    .off('click.how').on('click.how', function () {
+        if (jQuery(howSel).combobox('panel').is(':visible')) {
+            jQuery(howSel).combobox('hidePanel');
+            return;
+        }
+        jQuery(howSel).combobox('showPanel');
+        setTimeout(function () {
+            var tb    = jQuery(howSel).combobox('textbox');
+            var panel = jQuery(howSel).combobox('panel');
+            var tbEl  = tb.get(0);
+            var opEl  = panel.offsetParent().get(0);
+            if (!tbEl || !opEl) return;
+
+            var tbRect = tbEl.getBoundingClientRect();
+            var opRect = opEl.getBoundingClientRect();
+
+            panel.css({
+                position: 'absolute',
+                top:  (tbRect.bottom - opRect.top) + 'px',
+                left: (tbRect.left  - opRect.left) + 'px',
+                zIndex: 99999
+            });
+        }, 0);
+    });
 
     jQuery("#chkMulClisIstoolsreq_" + jqGridId + "_" + rowId).click(function () {
         var isChecked = jQuery(this).is(':checked');
@@ -1199,6 +1355,40 @@ function txtFormatterBlockDiagramMulti(cellvalue, options, rowObject) {
     }
     return '<img src="' + cellvalue + '" class="clitMulBlockThumb" style="width:40px;height:30px;cursor:pointer;" title="Double-click to change" />';
 }
+
+function setClitHowIconView(comboSel, code) {
+    var tb = jQuery(comboSel).combobox('textbox');
+    var el = tb.get(0);
+    if (!el) return;
+
+    if (code && String(code).trim() != "") {
+      var url = 'url(images/how/' + String(code).trim() + '.png)';
+        //var url = 'url(images/' + String(code).trim() + '.png)';
+
+        el.style.setProperty('background-image', url, 'important');
+        el.style.setProperty('background-repeat', 'no-repeat', 'important');
+        el.style.setProperty('background-position', 'center center', 'important');
+        el.style.setProperty('background-size', '20px 20px', 'important');
+        el.style.setProperty('color', 'transparent', 'important');
+        el.style.setProperty('text-shadow', 'none', 'important');
+        el.style.setProperty('caret-color', 'transparent', 'important');
+        el.style.setProperty('text-indent', '-9999px', 'important');
+    } else {
+        ['background-image', 'color', 'text-shadow', 'caret-color', 'text-indent']
+            .forEach(function (p) { el.style.removeProperty(p); });
+    }
+}
+
+
+
+function txtFormatterHowIcon(cellvalue, options, rowObject) {
+    var v = (cellvalue == null) ? "" : String(cellvalue).trim();
+    if (v == "") return "";
+    if (v == "How") return v;
+     return '<img src="images/how/' + v + '.png" title="' + v + '" style="height:20px;vertical-align:middle;" />';
+    //return '<img src="images/' + v + '.png" title="' + v + '" style="height:20px;vertical-align:middle;" />';
+}
+
 function ClitMultipleGrdbtnToolpop_onClick(result) {
     var rowid = result.rowId;
     // TODO: replace with your real tools-selection popup call, e.g.
@@ -1307,6 +1497,12 @@ function frmMultipleClitStd_beforeSubmit() {
 //         jQuery("#cmbMulClisMachineid").combobox('disable');
 //     }, 2000);
 // }
+
+
+
+
+
+//30.09.2026-hari
 function clitSave_successCallBack(result) {
     if (result.tpmException) {
         alert(result.tpmException);
@@ -1340,7 +1536,7 @@ function clitSave_successCallBack(result) {
         }
     }
    
-}
+} 
 
 function clitSave_errorCallBack(result) {
     alert("Error saving data. Please try again.");

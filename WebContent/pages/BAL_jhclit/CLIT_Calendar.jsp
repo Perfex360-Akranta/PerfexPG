@@ -3,11 +3,115 @@
  
 <script type="text/javascript">
 jQuery.noConflict();
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+var clitViewMode = false;
+
+function clitIsToday(dmy) {         
+	var now;
+	try { now = new Date(srvTime()); if (isNaN(now.getTime())) { now = new Date(); } } catch (e) { now = new Date(); }
+	return dmy === (now.getDate() + '-' + (now.getMonth() + 1) + '-' + now.getFullYear());
+}
+
+
+function clitApplyViewMode() {
+	readOnlyFields('cmbClitCellid');
+	readOnlyFields('cmbClitEquipment');
+	readOnlyFields('chkNotOk');
+	readOnlyFields('txtObservation');
+	jQuery('#btnSave, #btnSendMail, #abnmTagclassid').hide();
+	jQuery('#listGrid .cbox, #cb_listGrid').prop('disabled', true);
+}
+
+
+var CLIT_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+
+function clitShowPlanDate(dateText, viewOnly) {         
+	jQuery('#spnPlanDate').show();                      
+	jQuery('#dtPlanDate').datebox({
+		formatter: function (d) { return ('0' + d.getDate()).slice(-2) + '-' + CLIT_MON[d.getMonth()] + '-' + d.getFullYear(); },
+		parser: function (s) {
+			var p = (s || '').split('-');                
+			var m = jQuery.inArray(p[1], CLIT_MON);
+			var y = parseInt(p[2], 10);
+			var d = parseInt(p[0], 10);
+			return (m < 0 || isNaN(y) || isNaN(d)) ? new Date() : new Date(y, m, d);
+		}
+	});
+	jQuery('#dtPlanDate').datebox('setValue', dateText);
+	jQuery('#dtPlanDate').datebox('disable');            
+	if (viewOnly) { jQuery('#lblViewOnly').show(); } else { jQuery('#lblViewOnly').hide(); }
+}
+
+
+
+
+
+function clitAutoView() {
+	if (!jQuery('#hdnMpDate').val()) { return; }   
+	var tries = 0;
+	var t = setInterval(function () {
+		tries++;
+		var shift = jQuery('#cmbClitShift').combobox('getValue');
+		var mach  = jQuery("#frmclitCal input[id='machine']").val();
+		if (shift && mach) { clearInterval(t); jQuery('#view_Data').click(); }
+		else if (tries >= 40) { clearInterval(t); }
+	}, 250);
+}
+
+
+var clitPrefillStarted = false;
+
+// The hierarchy callback reloads the equipment combo for the cell; select the clicked equipment once it is there.
+function clitSetPreEquipment() {
+	var machId = jQuery('#hdnPreMach').val();
+	if (!machId || clitPrefillStarted) { return; }
+	clitPrefillStarted = true;
+
+	var tries = 0;
+	var timer = setInterval(function () {
+		tries++;
+		var data = [];
+		try { data = jQuery('#cmbClitEquipment').combobox('getData') || []; } catch (e) { }
+		var found = false;
+		for (var i = 0; i < data.length; i++) {
+			if (String(data[i].id) === machId) { found = true; break; }
+		}
+		if (found) {
+			clearInterval(timer);
+			jQuery('#cmbClitEquipment').combobox('setValue', machId);
+			if (clitViewMode) { clitApplyViewMode(); }
+			clitAutoView();
+		} 
+		else if (tries >= 40) {
+			clearInterval(timer);
+		}
+	}, 250);
+}
+////////////////////////added Hari////////////////////////////////////////
+
 jQuery(document).ready(function(){	
 	
 	
 	 initialiseForm('frmclitCal');	    	  
        jQuery('#submitForm').val('frmclitCal');
+      //hari 
+       if (jQuery('#hdnMpDate').val()) {
+           var isToday = clitIsToday(jQuery('#hdnMpDate').val());
+           clitViewMode = !isToday;
+           //jQuery('#lblPlanDate').text('Day: ' + jQuery('#hdnMpDateText').val() + (isToday ? '' : '  (view only)')).show();
+            clitShowPlanDate(jQuery('#hdnMpDateText').val(), !isToday);
+           if (clitViewMode) {
+               clitApplyViewMode();
+               setTimeout(clitApplyViewMode, 1500);
+               jQuery(document).off('click.clitView').on('click.clitView', '#listGrid input[type=checkbox], #cb_listGrid', function () {
+                   if (clitViewMode) { return false; }
+               });
+           }
+       }
+       
   jQuery("#btnSave").hide();//attr("disabled", true);
 
   jQuery('#abnmTagclassid').hide();
@@ -25,7 +129,10 @@ jQuery(document).ready(function(){
 	fillComboBox("frmclitCal","cmbClitShift","shift.commonFilter" );
 	//fillComboBox("frmclitCal","cmbAbnmTagclassid","Combo_TagClass.abnForm?frmType=JH");
 
-	loadFunctionalLocation("clisfunLocation","functionalLoc.baljhclit","clisfunLocationValues","frmclitCal","&machId="+clismchId);
+	//hari
+	//loadFunctionalLocation("clisfunLocation","functionalLoc.baljhclit","clisfunLocationValues","frmclitCal","&machId="+clismchId);
+	var preMach = jQuery('#hdnPreMach').val();      // filled only when opened from CLIT Monthly Plan
+    loadFunctionalLocation("clisfunLocation","functionalLoc.baljhclit","clisfunLocationValues","frmclitCal","&machId="+(preMach ? preMach : clismchId));
 	
 	var machineHirerachyId = null;
 	/*for opening from Breakdownmst*/
@@ -89,9 +196,8 @@ jQuery(document).ready(function(){
 		//loadCommonFilter();
     	}
     	else{alert('mch value present');}
-    }				
-    
-   
+    }
+      
 });
 
 /*function chkFormatter(id, options, rowObject)
@@ -133,6 +239,7 @@ function jhCalLoadComplete(){
 
 	jQuery("#btnSave").show();//attr("disabled", false);
 	jQuery("#chkNotOk").attr("disabled", false);
+	if (clitViewMode) { clitApplyViewMode(); }
 	 var ids = jQuery("#listGrid").getDataIDs();
 	 
 	 jQuery("#listGrid").setGridParam({
@@ -160,7 +267,13 @@ function jhCalLoadComplete(){
 function frmclitCal_FuntLocHierarchy_SuccessCallBack(keyIds)
 {	
 	var dataString="";
-	var factId=keyIds.sbuId;
+	var factId = keyIds.sbuId;
+	///////////////////////////////////hari/////////////////////////////////////
+	var preFact = jQuery('#hdnPreFact').val();
+	if (preFact && (!factId || factId == "null" || factId == "undefined" || factId == "{}")) {
+		factId = preFact;      
+	}
+	//////////////////////////////////////////////////////////////
 	var sectId = keyIds.sectId;	
 	var cellId=keyIds.cellId;
 	var flid=keyIds.flId;
@@ -185,7 +298,7 @@ function frmclitCal_FuntLocHierarchy_SuccessCallBack(keyIds)
 		minutes = "0" + minutes;
 	}	
 	dataString +='?&flid='+flid+'&fromTime='+hours + ':' + minutes;
-	
+	clitSetPreEquipment(); //hari
 	
 }
 
@@ -262,6 +375,8 @@ jQuery("#view_Data").click(function(){
 	
 	var date =new Date();
 	var currentDate=date.getDate() + "-" + (date.getMonth() + 1) + "-" + date.getFullYear();
+	//hari
+	if (jQuery('#hdnMpDate').val()) { currentDate = jQuery('#hdnMpDate').val(); }   
 	
 	//alert( "date" + currentDate);
 	
@@ -308,6 +423,7 @@ function clrFormatter(cellvalue, options, rowObject)
 
 
 jQuery("#btnSave").click(function(){
+	if (clitViewMode) { return; }
 	var date =new Date();
 	//var dateTime = getTime();
 	var hours = date.getHours();
@@ -340,10 +456,8 @@ jQuery("#btnSave").click(function(){
       //alert("INSIDE THE LOOP");
 		selrowid=selArray[i];
        //jsonArr+='[';
-	   //var refId =jQuery("#listGrid").jqGrid('getCell', selrowid,"REFID");//MADHAN
-	   var refId =jQuery("#listGrid").jqGrid('getCell', selrowid,"KEYID");
-	  //var Keyid=refId.slice(0,-2);
-	  var Keyid=refId;
+	   var refId =jQuery("#listGrid").jqGrid('getCell', selrowid,"REFID");
+	  var Keyid=refId.slice(0,-2);
 	//  alert(Keyid +" Keyid");
 	   var Criteriasplit= Keyid.split(',');
 	 	for(var k=0;k<Criteriasplit.length;k++){
@@ -399,6 +513,7 @@ function getCopyEquipment(result)
 	 
 }
 jQuery('#btnSendMail').click(function(){
+	if (clitViewMode) { return; }
 	
 	var date =new Date();
 	//var dateTime = getTime();
@@ -424,10 +539,6 @@ jQuery('#btnSendMail').click(function(){
 	//alert(shiftId);
 	var selArray ;
 	selArray= jQuery("#listGrid").jqGrid('getGridParam', 'selarrrow');
-	if(selArray.length > 1){
-		alert("Select One Record Only ");
-	    return;
-	}
 	var selrowid="";
 	 var jsonArr='';
   if(selArray !=null && selArray!=" " && selArray!=""){
@@ -437,8 +548,8 @@ jQuery('#btnSendMail').click(function(){
       //alert("INSIDE THE LOOP");
 		selrowid=selArray[i];
        //jsonArr+='[';
-	   var refId =jQuery("#listGrid").jqGrid('getCell', selrowid,"KEYID");//REFID
-	  var Keyid= refId; //refId.slice(0,-2);
+	   var refId =jQuery("#listGrid").jqGrid('getCell', selrowid,"REFID");
+	  var Keyid=refId.slice(0,-2);
 	//  alert(Keyid +" Keyid");
 	   var Criteriasplit= Keyid.split(',');
 	 	for(var k=0;k<Criteriasplit.length;k++){
@@ -563,6 +674,12 @@ function dataSaved(result)
 				<input type="hidden" id="cell" name="cmbClisCellid" value="${requestScope.cliTlStandards.clisCellid}"  ></input>
 				<input type="hidden" id="machine" name="cmbClisMachineid" value="${requestScope.cliTlStandards.clisMachineid}"  ></input>
 				<input type="hidden" id="flid" name="cmbClisFlid" value="${requestScope.cliTlStandards.clisFlid}" ></input>
+				<!-- hari -->
+				<input type="hidden" id="hdnPreCell" value="${requestScope.cellId}"/>
+                <input type="hidden" id="hdnPreMach" value="${requestScope.machineId}"/>
+                <input type="hidden" id="hdnPreFact" value="${requestScope.preFactId}"/>
+                <input type="hidden" id="hdnMpDate" value="${param.mpDate}"/>
+                <input type="hidden" id="hdnMpDateText" value="${param.mpDateText}"/>
 				</div>
 			 			<div id="clisfunLocation" style="margin-left: 60px;   "></div>
 			 	</td> 
@@ -591,8 +708,16 @@ function dataSaved(result)
 		   			<input type="text" class="easyui-combobox"  id="cmbClitEquipment" name="cmbClitEquipment" value="${requestScope.MachineId}" style="width: 250px;"/>
           </td>
            <td style="Padding-left:10px;">
-          <input type="button" value="View" class="easyui-button" id="view_Data"/>  
-          </td>
+                    <input type="button" value="View" class="easyui-button" id="view_Data"/>  
+                 <!-- hari -->   
+<!--           <span id="lblPlanDate" style="display:none;margin-left:15px;font-weight:bold;"></span> -->  
+          <span id="spnPlanDate" style="display:none;margin-left:15px;">
+              <label style="font-weight:bold;">Date</label>
+              <input id="dtPlanDate" style="width:110px;"/>
+             
+          </span>
+
+        </td>
          
           <!--       
          <td style="font-size: 12px;  padding-left:20px;">

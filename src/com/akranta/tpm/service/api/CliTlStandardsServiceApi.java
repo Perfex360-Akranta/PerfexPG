@@ -162,4 +162,43 @@ public class CliTlStandardsServiceApi {
 
 	    return true;
 	}
+	
+	public String saveClitHowIcon(String clisKeyid, String howIcon, String userId) throws Exception {
+
+		String apiUrl = "/cli-tl-standards/save-how-icon";
+		String jsonPayload = buildHowIconJson(clisKeyid, howIcon, userId);
+
+		CommonMessage.debugMsg("CLI How Icon Save JSON :: " + jsonPayload);
+
+		HttpResponse res = api.makeAuthRequest(apiUrl, "POST", jsonPayload);
+
+		int statusCode = res.getStatusCode();
+		String jsonResponse = res.getBody();
+
+		CommonMessage.debugMsg("How Icon Response Status Code: " + statusCode);
+		CommonMessage.debugMsg("How Icon JSON Response: " + jsonResponse);
+
+		if (statusCode == 200) {
+			return "success";
+		}
+		if (statusCode == 204) {
+			return "no records updated";
+		}
+
+		throw new Exception("CLI how-icon save failed (HTTP " + statusCode + "): "
+				+ (jsonResponse == null ? "" : jsonResponse));
+	}
+
+	/**
+	 * Build JSON payload matching CliStandardsDtlRequest on the Spring Boot side:
+	 * { "clisKeyid":"...", "howIcon":"...", "userId":"..." }
+	 * JSONObject handles quote/backslash escaping, so no manual escaping is needed.
+	 */
+	private String buildHowIconJson(String clisKeyid, String howIcon, String userId) {
+		JSONObject payload = new JSONObject();
+		payload.put("clisKeyid", nullSafe(clisKeyid));
+		payload.put("howIcon", nullSafe(howIcon));
+		payload.put("userId", nullSafe(userId));
+		return payload.toString();
+	}
 }

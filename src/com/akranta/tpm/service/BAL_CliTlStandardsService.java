@@ -24,8 +24,10 @@ import com.akranta.tpm.model.GenTlAllmoduleimgfile;
 public interface BAL_CliTlStandardsService {
 	public BAL_CliTlStandards create(BAL_CliTlStandards newCliTlStandards,BAL_CliTlStandards oldCliTlStandards,  BAL_CliTlStandardFormBean cliTlStandardFormBean ) throws ValidationExceptions, Exception;
 	public BAL_CliTlStandards update(BAL_CliTlStandards newCliTlStandards,BAL_CliTlStandards oldCliTlStandards,BAL_CliTlStandardFormBean cliTlStandardFormBean) throws ValidationExceptions,Exception ;
+	public void saveClitHowIcon(String clisKeyid, String howIcon, String userId) throws Exception;
 	public BAL_CliTlStandards delete(BAL_CliTlStandards cliTlStandards) throws Exception;
 	public List<ComboBox> getClitTradeCombo(CommonFilter commonFilter,ComboFilter comboFilter) throws Exception;
+	public List<ComboBox> getClitHowIconCombo(String iconDirPath) throws Exception;
 	public List<ComboBox> getClitShiftCombo(CommonFilter commonFilter,String condSql,ComboFilter comboFilter) throws Exception;
 	public List<ComboBox> getclitDesignationCombo(CommonFilter commonFilter,String desgId,ComboFilter comboFilter) throws Exception;
 	public List<ComboBox> getclitResponsibilityCombo(CommonFilter commonFilter,String condSql,ComboFilter comboFilter) throws Exception;

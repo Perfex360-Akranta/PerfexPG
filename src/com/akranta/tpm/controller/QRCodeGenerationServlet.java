@@ -153,7 +153,7 @@ public class QRCodeGenerationServlet extends HttpServlet {
 					
 					JSONObject jsonObject = UIUtils.getTableModel(headers,colHeaderCond,jqGridTableModel,gridColModel);
 					jsonObject.put("tableHeight", "47%");
-					jsonObject.put("tableWidth", "107%%");
+					jsonObject.put("tableWidth", "80%%");
 					httpSession.setAttribute("qrGridColModel", jsonObject);
 					out.println(jsonObject); 
 					

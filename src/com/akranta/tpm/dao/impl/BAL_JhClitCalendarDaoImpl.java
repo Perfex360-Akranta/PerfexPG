@@ -13,6 +13,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 
 import com.akranta.tpm.Exceptions.BusinessApplicationExceptions;
 import com.akranta.tpm.bean.ShiftBean;
+import com.akranta.tpm.controller.BAL_UIUtils;
 import com.akranta.tpm.controller.UIUtils;
 import com.akranta.tpm.dao.BAL_JhClitCalendarDao;
 import com.akranta.tpm.dao.sql.BAL_BdmTlMstSql;
@@ -28,6 +29,8 @@ import com.akranta.tpm.exportreport.XLConditionalFormats;
 import com.akranta.tpm.model.CommonFilter;
 //import com.akranta.tpm.model.GenTlAllmoduleimgfile;
 import com.akranta.tpm.model.GenTlToolsimg;
+import com.akranta.tpm.service.api.ClitCalendarServiceApi;
+import com.akranta.tpm.service.api.FunctionCallApi;
 import com.akranta.tpm.model.BAL_JhclitCalendarModel;
 import com.akranta.tpm.utils.CommonFunctions;
 import com.akranta.tpm.utils.ExcelUtils;
@@ -38,10 +41,22 @@ public class BAL_JhClitCalendarDaoImpl implements BAL_JhClitCalendarDao {
 
 	private static final String TBL_CLI_TL_CALENDAR = "CLI_TL_CALENDAR ";
 	private DBActionTemplate dbActionTemplate;
+	private ClitCalendarServiceApi clitCalApi;
+	FunctionCallApi fnCallApi;
 
 	public BAL_JhClitCalendarDaoImpl(DBActionTemplate dbActionTemplate) 
 	{
 		this.dbActionTemplate = dbActionTemplate;
+	}
+	
+	
+	public void CltiScheduleDaoImplJwt(String jwtToken) {
+	    try {
+	        clitCalApi = new ClitCalendarServiceApi(jwtToken);
+	        fnCallApi = new FunctionCallApi(jwtToken);
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
 	}
 	
 	public void setDbActionTemplate(DBActionTemplate dbActionTemplate) {
@@ -56,7 +71,14 @@ public class BAL_JhClitCalendarDaoImpl implements BAL_JhClitCalendarDao {
 			List<String> paramValues = new ArrayList<String>();
 
 			//paramValues.add(commonFilter.getFromDate());
-			paramValues.add("01-"+commonFilter.getFromMonth());
+		
+			//hari
+			//paramValues.add("01-"+commonFilter.getFromMonth());
+			String vDate = commonFilter.getFromDate();
+			if (vDate == null || !vDate.trim().matches("^\\d{1,2}-\\d{1,2}-\\d{4}$"))
+				vDate = "{}";
+			paramValues.add(vDate.trim());
+			
 		/*	paramValues.add(commonFilter.getFactory()!=null ?( commonFilter.getFactory().getId() != null ? commonFilter.getFactory().getId():"{}") :"{}");
 			paramValues.add(commonFilter.getSection()!= null ?( commonFilter.getSection().getId() !=null ? commonFilter.getSection().getId():"{}"):"{}");
 			paramValues.add(commonFilter.getCell() != null ? (commonFilter.getCell().getId() != null?commonFilter.getCell().getId():"{}"):"{}");
@@ -75,8 +97,8 @@ public class BAL_JhClitCalendarDaoImpl implements BAL_JhClitCalendarDao {
 			CommonFunctions.debugMsg(commonFilter.getCellId()+"....... FLID........"+commonFilter.getMachineId());
 			List<String[]> jhShftCalReport =null;
 			if(!FilterCondSql.getComboSelectionId( commonFilter.getFrequency()).contains("S")){
-				jhShftCalReport = dbActionTemplate.processFunctionCalls("JHN_FN_GETSCHEDULEARRAY_NEW", paramValues);
-				
+				//jhShftCalReport = dbActionTemplate.processFunctionCalls("JHN_FN_GETSCHEDULEARRAY_NEW", paramValues);
+				jhShftCalReport = fnCallApi.callMultiParamFunction("JHN_FN_GETSCHEDULEARRAY_NEW_SB", paramValues, 3, true);
 			}
 			else if(FilterCondSql.getComboSelectionId( commonFilter.getFrequency()).contains("S")){
 				jhShftCalReport = dbActionTemplate.processFunctionCalls("JHN_PC_CLISTANDARD.JHN_FN_GETSCHARRSHIFTWISE", paramValues);
@@ -417,14 +439,11 @@ System.out.println("inside delete DaoImpl"+ flag);
 			sql.append("  CLCA_REMARKS = '"+status+"', ");
 			sql.append("  CLCA_OBSERVATION = '"+observations+"', ");
 			sql.append("  CLCA_ABNORMALITYTAG = '"+tagClass+"' ");
-			
-//			sql.append(" where CLCA_CELLID = '"+cellId +"' "); 
-//			sql.append(" AND CLCA_MACHINEID = '"+ mchineId +"' "); 
-//			sql.append(" AND CLCA_PLANDATE =  '"+pgDate+"' ");
-//			sql.append(" AND CLCA_PLANSHIFTID = '"+shiftId+"' "); 
-//			sql.append(" AND CLCA_CLIREFID = '"+keyId+"' "); 
-			
-			sql.append(" where CLCA_KEYID = '"+keyId +"' "); 
+			sql.append(" where CLCA_CELLID = '"+cellId +"' "); 
+			sql.append(" AND CLCA_MACHINEID = '"+ mchineId +"' "); 
+			sql.append(" AND CLCA_PLANDATE =  '"+pgDate+"' ");
+			sql.append(" AND CLCA_PLANSHIFTID = '"+shiftId+"' "); 
+			sql.append(" AND CLCA_CLIREFID = '"+keyId+"' "); 
 			System.out.println(sql +" sqlopdsda");
 			sqls.add(sql.toString());   
 		
@@ -485,6 +504,64 @@ System.out.println("inside delete DaoImpl"+ flag);
 		{
 			throw new Exception(e.getMessage()); 
 		}
+	}
+	
+	@Override
+	public List<String[]> getClitMonthlyPlan(CommonFilter commonFilter) throws Exception {
+	    try
+	    {
+	        List<String> paramValues = new ArrayList<String>();
+
+	        // "KEY=VALUE;KEY=VALUE;"  (FROMMONTH / TOMONTH come from commonFilter)
+	        String condParms = FilterCondSql.getPMRelatedCondStr(commonFilter);
+	        if (condParms == null)
+	            condParms = "";
+	        String commonParams = FilterCondSql.getGridCommonParams(commonFilter);
+
+	        // equipment sub group (null-safe)
+	        if (commonFilter.getEqpSubGroup() != null
+	                && UIUtils.isValidKeyId(commonFilter.getEqpSubGroup().getId()))
+	            condParms += "EQPSUBGRPID=" + commonFilter.getEqpSubGroup().getId() + ";";
+
+	        // tree selection: SECxxx -> section, FCTxxx -> factory
+	        String flid = commonFilter.getFlid();
+	        String strSect = null;
+	        if (UIUtils.isValidKeyId(flid)) {
+	            strSect = dbActionTemplate.getSingleValue(
+	                    " SELECT FNLN_ORIGINALID FROM GEN_TL_FUNCTIONALLOCN WHERE FNLN_KEYID='"
+	                    + flid.replace("'", "''") + "'");
+	            if (!UIUtils.isValidKeyId(strSect))
+	                strSect = flid;      // fall back to the value itself (e.g. already SECxxx / FCTxxx)
+	        }
+	        if (strSect != null && strSect.length() >= 3) {
+	            String prefix = strSect.substring(0, 3);
+	            if (prefix.equals("SEC"))
+	                condParms += "SECTIONID=" + strSect + ";";
+	            else if (prefix.equals("FCT"))
+	                condParms += "FACTORYID=" + strSect + ";";
+	        }
+
+	        paramValues.add(condParms);
+	        paramValues.add(commonParams);
+	        CommonFunctions.debugMsg("CLTI monthly plan params: " + paramValues);
+
+	       // List<String[]> dataList = dbActionTemplate.processFunctionCalls("JHN_FN_CLTI_GETMONTHLYPLAN", paramValues);
+	        List<String[]> dataList = dbActionTemplate.processFunctionCalls("JHN_FN_CLTI_GETMONTHLYPLANSHIFTWISE_new", paramValues);
+
+	        // OUT total count comes back in paramValues.get(0), only when viewClick == 'Y'
+	        if (commonFilter.getViewClick() == 'Y') {
+	            String totalCnt = paramValues.get(0);
+	            if (totalCnt != null && Pattern.matches("^\\d+$", totalCnt.trim()))
+	                commonFilter.setTotalRecordCnt(Long.parseLong(totalCnt.trim()));
+	        }
+
+	        return dataList;
+	    }
+	    catch (Exception e)
+	    {
+	        e.printStackTrace();
+	        throw e;
+	    }
 	}
 
 	@Override

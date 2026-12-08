@@ -28,6 +28,7 @@ import jakarta.servlet.http.HttpSession;
 import net.sf.json.JSONArray;
 import net.sf.json.JSONObject;
 
+import org.apache.catalina.tribes.util.Arrays;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 
@@ -48,6 +49,7 @@ import com.akranta.tpm.model.BAL_JhclitCalendarModel;
 //import com.akranta.tpm.model.KznTlEmailids;
 import com.akranta.tpm.service.BAL_CltiScheduleService;
 import com.akranta.tpm.service.CommonFilterService;
+import com.akranta.tpm.service.api.ClitCalendarServiceApi;
 //import com.akranta.tpm.service.JhClitCalendarService;
 import com.akranta.tpm.service.impl.CommonFilterServiceImpl;
 import com.akranta.tpm.service.impl.BAL_CltiScheduleServiceImpl;
@@ -62,13 +64,18 @@ import com.akranta.tpm.utils.Mail;
 public class BAL_ClitScheduleServlet extends HttpServlet {
 	
 	 private static final long serialVersionUID = 1L;
+	 
+	 ClitCalendarServiceApi clitCalApi;
 
 	private static final int JhclitCalendarModel = 0;
+	
+	//private ClitCalendarServiceApi clitCalApi;
 	       
 	    /**
 	     * @see HttpServlet#HttpServlet()
 	     */
 	String  filePath = null;
+	
 	
 	//private ServletRequest httpSession;
 	public void init(ServletConfig config) throws ServletException{
@@ -77,6 +84,7 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 	}
 	BAL_CltiScheduleService cltiScheduleService;
 	 CommonFilterService commonFilterService;
+	 
      public BAL_ClitScheduleServlet() throws Exception {
         super();
   /*      // TODO Auto-generated constructor stub
@@ -124,6 +132,8 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 		try {
 			cltiScheduleService =  (BAL_CltiScheduleServiceImpl)UIUtils.getServiceObject(request,"BAL_CltiScheduleServiceImpl");
 			commonFilterService =  (CommonFilterServiceImpl)UIUtils.getServiceObject(request,"CommonFilterServiceImpl");
+			cltiScheduleService.CltiScheduleServiceImplJwt( (String) (httpSession.getAttribute("tpmjwttoken") == null ? "" : httpSession.getAttribute("tpmjwttoken")));
+				    		
 		} catch (ServiceObjectCreationException e) {
 			CommonFunctions.debugMsg(e);
 		}
@@ -157,7 +167,7 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 			
 			request.setAttribute("cellId", cellId);//for jh scheduled/std report
 			request.setAttribute("machineId", machineId);//for jh scheduled/std report
-		
+			request.setAttribute("preFactId", request.getParameter("factId"));
 			RequestDispatcher rd = request.getRequestDispatcher("/pages/BAL_jhclit/CLIT_Calendar.jsp");
 			
 			rd.forward(request, response); 
@@ -200,6 +210,11 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 			commonFilter.setFromDate("01-"+commonFilter.getFromMonth());
 			if( commonFilter.getFromDate().equals(Constants.passNullDate))
 				commonFilter.setFromMonth(curDate.substring(3));
+			
+			//hari
+			String reqDate = request.getParameter("currentDate");
+			if (reqDate != null && reqDate.trim().matches("^\\d{1,2}-\\d{1,2}-\\d{4}$"))
+				commonFilter.setFromDate(reqDate.trim());
 						
 			boolean shiftWise = false;		
 			ComboFilter cmbJHfreq = new ComboFilter();
@@ -270,7 +285,7 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 				
 				CommonFunctions.debugMsg("colModel   "+gridColModel.getFormatter());
 				colModel.put("tableHeight", "60%%");
-				colModel.put("tableWidth", "90%%");
+				colModel.put("tableWidth", "900%%");
 				httpSession.setAttribute("clitCalendarColModel", colModel);				
 				out.println(colModel);	
 			
@@ -293,6 +308,11 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 
 					commonFilter = 	FilterValues.getCommonFilters(request, commonFilter); // getFilterValues(request);		
 					commonFilter = FilterValues.getJHCLIT(request, commonFilter);
+					//hari
+					String reqDate = request.getParameter("currentDate");
+					if (reqDate != null && reqDate.trim().matches("^\\d{1,2}-\\d{1,2}-\\d{4}$"))
+						commonFilter.setFromDate(reqDate.trim());
+					
 
 					/*for checking if the eqp fact sect cell exist in calendar table or not**/
 					boolean shiftWise = false;
@@ -344,6 +364,153 @@ public class BAL_ClitScheduleServlet extends HttpServlet {
 					
 				}
 			}
+		 
+		else if( action.equals("clitMonthlyPlan_input.clitcal") ){
+				CommonFunctions.debugMsg("In side CLTI Monthly Entry Servlet");
+				   String mchId = request.getParameter("cmbMchid");
+				   String cellId = request.getParameter("cmbCellid");
+				   String sectId = request.getParameter("cmbSectid");
+				   String factId = request.getParameter("cmbFactid");
+				   String fromMonth = request.getParameter("dtFromMonth");
+				   String toMonth = request.getParameter("dtToMonth");
+				   String relTo = request.getParameter("cboRelatedTo");
+				   String filterString = request.getParameter("filterString");
+				   String tradeId=request.getParameter("hdncmbTradeId");
+				   String jobType=request.getParameter("hdncmbJobType");
+			 
+				   if( fromMonth == null ){
+					   // one month only: current month
+					   fromMonth = CommonFunctions.getFirstDateofMonth(0).substring(3,11);
+				   }
+				   toMonth = fromMonth;
+			 
+					RequestDispatcher rd = request.getRequestDispatcher("/pages/clitMonthlyPlan.jsp");
+					
+					request.setAttribute("cellId", cellId);
+					request.setAttribute("sectionId", sectId);
+					request.setAttribute("factId", factId);
+					request.setAttribute("fromMonth", fromMonth);
+					request.setAttribute("toMonth", toMonth);
+					request.setAttribute("relatedTo", relTo);
+					request.setAttribute("filterString", filterString);
+					request.setAttribute("asseqpWise", "EQP");
+					request.setAttribute("hdncmbTradeId", tradeId);
+					request.setAttribute("hdncmbJobType", jobType);
+					rd.forward(request, response);
+			}
+		 
+		else if (action.equals("clitMonthlyPlan_getCol.clitcal"))
+		{
+		    try
+		    {
+		        PrintWriter out = response.getWriter();
+		        CommonFilter commonFilter = populateCommonFilter(request, "ClitMonthlyPlanCommonFilter", true);
+
+		        // single month only: default to current month
+		        String fromMonth = commonFilter.getFromMonth();
+		        if (!UIUtils.isValidKeyId(fromMonth) || Constants.passNullDate.contains(fromMonth)) {
+		            commonFilter.setFromMonth(CommonFunctions.getFirstDateofMonth(0).substring(3, 11));
+		        }
+		        commonFilter.setToMonth(commonFilter.getFromMonth());
+		        commonFilter.setMonwise("Y");
+
+		        List<String[]> clitPlanList = cltiScheduleService.getClitMonthlyPlan(commonFilter);
+		        CommonFunctions.debugMsg("clitPlanList size : " + (clitPlanList == null ? 0 : clitPlanList.size()));
+
+		        // row 0 = column conditions, row 1 = headers, data from row 2
+		        if (clitPlanList != null && clitPlanList.size() >= 2)
+		        {
+		            // data JSON (kept in session so getData can serve page 1 without a second query)
+		            JSONObject clitPlanData = UIUtils.convertToJqGridTableObject(
+		                    clitPlanList, request, 3, 0, commonFilter.getTotalRecordCnt());
+		            httpSession.setAttribute("clitMonthlyPlanData", clitPlanData);
+
+		            // column model
+		            JqGridTableModel jqGridTableModel = new JqGridTableModel();
+		            GridColModel gridColModel = new GridColModel();
+		            jqGridTableModel.setRowNumbers(true);
+		            jqGridTableModel.setEnableFilter(false);
+		            jqGridTableModel.setTableButton(true);
+		            jqGridTableModel.setPaginate(true);
+		            gridColModel.setHeaderNum(2);
+
+		            String[] colHeaderCond = clitPlanList.get(0);
+		            String[] colHeader = clitPlanList.get(1);
+		            String[] colHeader2 = clitPlanList.get(2);
+		            List<String[]> headers = new ArrayList<String[]>();
+		            headers.add(colHeader);
+		            headers.add(colHeader2);
+
+		            JSONObject jsonObject = UIUtils.getTableModel(headers, colHeaderCond, jqGridTableModel, gridColModel);
+		            jsonObject.put("tableHeight", "80%%");
+		            jsonObject.put("tableWidth", "100%%");
+
+		            httpSession.removeAttribute("clitMonthCalColModel");
+		            httpSession.setAttribute("clitMonthCalColModel", jsonObject);
+		            out.println(jsonObject);
+		        }
+		    }
+		    catch (Exception e)
+		    {
+		        e.printStackTrace();
+		    }
+		}
+
+		else if (action.equals("clitMonthlyPlan_getData.clitcal"))
+		{
+		    try
+		    {
+		        PrintWriter out = response.getWriter();
+		        UIUtils.displayRequestParamsValue(request);
+		        String page = request.getParameter("page");
+
+		        CommonFilter commonFilter = populateCommonFilter(request, "ClitMonthlyPlanCommonFilter", false);
+
+		        String fromMonth = commonFilter.getFromMonth();
+		        if (!UIUtils.isValidKeyId(fromMonth) || Constants.passNullDate.contains(fromMonth)) {
+		            commonFilter.setFromMonth(CommonFunctions.getFirstDateofMonth(0).substring(3, 11));
+		        }
+		        commonFilter.setToMonth(commonFilter.getFromMonth());
+		        commonFilter.setMonwise("Y");
+
+		        JSONObject jsonObject = (JSONObject) httpSession.getAttribute("clitMonthlyPlanData");
+
+		        if ("1".equals(page) && jsonObject != null)
+		        {
+		            CommonFunctions.debugMsg("CLTI monthly plan: page 1 served from session");
+		        }
+		        else
+		        {
+		            List<String[]> clitPlan = cltiScheduleService.getClitMonthlyPlan(commonFilter);
+		            if (clitPlan == null || clitPlan.size() < 2)
+		            {
+		                jsonObject = new JSONObject();
+		                jsonObject.put("page", 1);
+		                jsonObject.put("total", 1);
+		                jsonObject.put("records", 0);
+		                jsonObject.put("rows", new JSONArray());
+		            }
+		            else
+		            {
+		                jsonObject = UIUtils.convertToJqGridTableObject(
+		                        clitPlan, request, 3, 0, commonFilter.getTotalRecordCnt());
+		            }
+		        }
+
+		        out.println(jsonObject);
+
+		        commonFilter.setViewClick('N');
+		        httpSession.removeAttribute("ClitMonthlyPlanCommonFilter");
+		        httpSession.setAttribute("ClitMonthlyPlanCommonFilter", commonFilter);
+		        httpSession.removeAttribute("clitMonthlyPlanData");
+		    }
+		    catch (Exception e)
+		    {
+		        e.printStackTrace();
+		    }
+		}
+		 
+		 
 		else if(action.equals("employee_mail_input.clitcal")){
             String sectionId= request.getParameter("sectionId");
             String refId= request.getParameter("refid");
