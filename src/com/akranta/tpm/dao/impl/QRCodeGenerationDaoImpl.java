@@ -49,7 +49,7 @@ public class QRCodeGenerationDaoImpl implements QRCodeGenerationDao {
   	  
   	     paramValues.add(commonParams);   
         System.out.println("paramvalues" + paramValues +"   condParms "+condParms);  
-        List<String[]> toolDetailsList = dbActionTemplate.processFunctionCalls("GEN_FN_QRCODEMAINGRID", paramValues);
+        List<String[]> toolDetailsList = dbActionTemplate.processFunctionCalls("GEN_FN_QRCODEMAINGRID_CELL", paramValues);
         if( commonFilter.getViewClick() == 'Y'){
   	    String totalCnt = paramValues.get(0); 
   	    boolean isInteger = Pattern.matches("^\\d*$", totalCnt);
