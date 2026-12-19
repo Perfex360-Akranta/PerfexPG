@@ -769,6 +769,38 @@ public class EntTlTopicmstDaoImpl implements EntTlTopicmstDao {
 		return genTlRolemst;
 	}
 
+//	@Override
+//	public Workbook getUniquePositionExportExcel(CommonFilter commonFilter,
+//			JSONObject tblJSONObj, String format) throws Exception {
+//		
+//		
+//	
+//		
+//		
+//		ResultSet rs = null;
+//		   try{
+//				StringBuffer sql = new StringBuffer();
+//				sql.append(" SELECT ROLE_KEYID AS KEYID , SECT_NAME DMT,CELL_NAME JH,ROLE_NAME ,TO_CHAR(CNT),FUNCTIONALLOC FUNCTIONALLOCATION ");
+//				sql.append(" FROM GEN_TL_ROLEMST ,GEN_VW_FNLN,GEN_MV_FLIDHIERARCHY, (SELECT COUNT(*) CNT, ROLE_KEYID AS MSTKEYID FROM GEN_TL_ROLEMST,GEN_TL_EMPLOYEEMST ");
+//				sql.append(" WHERE ROLE_KEYID = EMPM_ROLEID GROUP BY ROLE_KEYID) WHERE ROLE_KEYID=MSTKEYID AND FNLN_KEYID(+) = ROLE_FLID  ");
+//				sql.append(" AND ROLE_FLID =  FLID " ); 
+//				sql.append(" AND INSTR(PARENTFLIDS||FLID, '"+commonFilter.getFlid()+"' ) > 0 " ); 
+//				sql.append(" AND INSTR(ROLE_ELEMENTID,'"+commonFilter.getLocation().getId()+"')>0 ");
+//				sql.append(FilterCondSql.makeGridFilterCond(commonFilter.getGridFilter()) );				
+//				CommonMessage.debugMsg(" filter "+(FilterCondSql.makeGridFilterCond(commonFilter.getGridFilter()))+" sql "+sql);				
+//				rs = dbActionTemplate.getData(sql.toString());					
+//				ExcelUtils excelUtils = new ExcelUtils(tblJSONObj);
+//				CommonMessage.debugMsg("U R in : EntTopicmst DAO") ;
+//				return excelUtils.writeToExcel(rs,format,0,0,0);
+//					
+//			}finally{
+//					   if( rs != null)
+//			 	   			  DBActionTemplate.closeConnection(rs, null, null, null, rs.getStatement().getConnection());
+//				     
+//			}	 			
+//		}
+//	
+	
 	@Override
 	public Workbook getUniquePositionExportExcel(CommonFilter commonFilter,
 			JSONObject tblJSONObj, String format) throws Exception {
@@ -822,13 +854,41 @@ public class EntTlTopicmstDaoImpl implements EntTlTopicmstDao {
 		ResultSet rs = null;
 		   try{
 				StringBuffer sql = new StringBuffer();
-				sql.append(" SELECT ROLE_KEYID AS KEYID , SECT_NAME DMT,CELL_NAME JH,ROLE_NAME ,TO_CHAR(CNT),FUNCTIONALLOC FUNCTIONALLOCATION ");
-				sql.append(" FROM GEN_TL_ROLEMST ,GEN_VW_FNLN,GEN_MV_FLIDHIERARCHY, (SELECT COUNT(*) CNT, ROLE_KEYID AS MSTKEYID FROM GEN_TL_ROLEMST,GEN_TL_EMPLOYEEMST ");
-				sql.append(" WHERE ROLE_KEYID = EMPM_ROLEID GROUP BY ROLE_KEYID) WHERE ROLE_KEYID=MSTKEYID AND FNLN_KEYID(+) = ROLE_FLID  ");
-				sql.append(" AND ROLE_FLID =  FLID " ); 
-				sql.append(" AND INSTR(PARENTFLIDS||FLID, '"+commonFilter.getFlid()+"' ) > 0 " ); 
-				sql.append(" AND INSTR(ROLE_ELEMENTID,'"+commonFilter.getLocation().getId()+"')>0 ");
-				sql.append(FilterCondSql.makeGridFilterCond(commonFilter.getGridFilter()) );				
+//				sql.append(" SELECT ROLE_KEYID AS KEYID , SECT_NAME DMT,CELL_NAME JH,ROLE_NAME ,TO_CHAR(CNT),FUNCTIONALLOC FUNCTIONALLOCATION ");
+//				sql.append(" FROM GEN_TL_ROLEMST ,GEN_VW_FNLN,GEN_MV_FLIDHIERARCHY, (SELECT COUNT(*) CNT, ROLE_KEYID AS MSTKEYID FROM GEN_TL_ROLEMST,GEN_TL_EMPLOYEEMST ");
+//				sql.append(" WHERE ROLE_KEYID = EMPM_ROLEID GROUP BY ROLE_KEYID) WHERE ROLE_KEYID=MSTKEYID AND FNLN_KEYID(+) = ROLE_FLID  ");
+//				sql.append(" AND ROLE_FLID =  FLID " ); 
+//				sql.append(" AND INSTR(PARENTFLIDS||FLID, '"+commonFilter.getFlid()+"' ) > 0 " ); 
+//				sql.append(" AND INSTR(ROLE_ELEMENTID,'"+commonFilter.getLocation().getId()+"')>0 ");
+//				sql.append(FilterCondSql.makeGridFilterCond(commonFilter.getGridFilter()) );
+				sql.append(" SELECT r.ROLE_KEYID AS KEYID, ");
+				sql.append("        f.SECT_NAME AS DMT, ");
+				sql.append("        f.CELL_NAME AS JH, ");
+				sql.append("        r.ROLE_NAME, ");
+				sql.append("        CAST(x.CNT AS VARCHAR) AS CNT, ");
+				sql.append("        f.FUNCTIONALLOC AS FUNCTIONALLOCATION ");
+				sql.append(" FROM GEN_TL_ROLEMST r ");
+				sql.append(" JOIN ( ");
+				sql.append("        SELECT COUNT(DISTINCT e.EMPM_KEYID) AS CNT, ");
+				sql.append("               frt.FRT_FNLN_KEYID, ");
+				sql.append("               rm.ROLE_KEYID AS MSTKEYID ");
+				sql.append("        FROM GEN_TL_ROLEMST rm ");
+				sql.append("        JOIN GEN_TL_EMPLOYEEMST e ");
+				sql.append("          ON rm.ROLE_KEYID = e.EMPM_ROLEID ");
+				sql.append("        JOIN GEN_TL_FNLNROLETEAM frt ");
+				sql.append("          ON frt.FRT_EMPM_KEYID = e.EMPM_KEYID ");
+				sql.append("        GROUP BY frt.FRT_FNLN_KEYID, rm.ROLE_KEYID ");
+				sql.append("      ) x ");
+				sql.append("   ON r.ROLE_KEYID = x.MSTKEYID ");
+				sql.append(" JOIN GEN_MV_FLIDHIERARCHY h ");
+				sql.append("   ON x.FRT_FNLN_KEYID = h.FLID ");
+				sql.append("  AND r.ROLE_FLID = h.FLID ");
+				sql.append(" LEFT JOIN GEN_VW_FNLN f ");
+				sql.append("   ON f.FNLN_KEYID = r.ROLE_FLID ");
+				sql.append(" WHERE STRPOS(COALESCE(h.PARENTFLIDS,'') || COALESCE(h.FLID,''), '" + commonFilter.getFlid() + "') > 0 ");
+				sql.append("   AND STRPOS(COALESCE(r.ROLE_ELEMENTID,''), '" + commonFilter.getLocation().getId() + "') > 0 ");
+				sql.append(FilterCondSql.makeGridFilterCond(commonFilter.getGridFilter()));
+
 				CommonMessage.debugMsg(" filter "+(FilterCondSql.makeGridFilterCond(commonFilter.getGridFilter()))+" sql "+sql);				
 				rs = dbActionTemplate.getData(sql.toString());					
 				ExcelUtils excelUtils = new ExcelUtils(tblJSONObj);

@@ -22,6 +22,7 @@ import com.akranta.tpm.model.GenTlWorkflowInfo;
 import com.akranta.tpm.model.HttpResponse;
 	import com.akranta.tpm.model.KznTlGraphdata;
 	import com.akranta.tpm.model.KznTlMst;
+import com.akranta.tpm.model.KznTlProjectcreationmst;
 import com.akranta.tpm.model.QtmTlCustcomplaintdtl;
 import com.akranta.tpm.utils.CommonFunctions;import com.akranta.tpm.utils.CommonMessage ;
 
@@ -277,8 +278,12 @@ import net.sf.json.JSONArray;
 		        // Get the response code to confirm insert success, usually 201 Created
 		       CommonMessage.debugMsg(res.getBody()+"Body");
 		       String json = res.getBody();
+		       JSONObject obj = JSONObject.fromObject(json);
+
 		       
-		       KznTlMst mst = KznTlMst.fromJson(json);
+		       KznTlMst mst = KznTlMst.fromJson(obj.getString("mst"));
+		       String tradId = obj.getString("tradeId");
+		       mst.setKzndTradeid(tradId);
 		       
 		      
 		       return mst;
@@ -359,14 +364,19 @@ import net.sf.json.JSONArray;
 		        
 
 		        String jsonResponse = res.getBody();	        
-		        
+		        JSONObject obj = JSONObject.fromObject(jsonResponse);
+
+			       
+			       KznTlMst mst = KznTlMst.fromJson(obj.getString("mst"));
+			       String tradId = obj.getString("tradeId");
+			       mst.setKzndTradeid(tradId);
 		        
 		        CommonMessage.debugMsg("JSON Response: " + jsonResponse);
 		   
-		        KznTlMst dtl = KznTlMst.fromJson(jsonResponse);
-		        CommonMessage.debugMsg(dtl);
-		        dtl.setAllmoduleimgfile(oldKznTlMst.getAllmoduleimgfile());
-		        return dtl;
+//		        KznTlMst dtl = KznTlMst.fromJson(jsonResponse);
+		        CommonMessage.debugMsg(mst);
+		        mst.setAllmoduleimgfile(oldKznTlMst.getAllmoduleimgfile());
+		        return mst;
 		 }
 
 		 private String insertJson(KznTlMst oldKznTlMst, BdmTlYycountermeasurelink bdmTlYycountermeasurelink,

@@ -623,7 +623,7 @@ function buttonclick(row,col){
 
     else if(KaizenNo.length !=null ){
     	//alert(KZNBKeyid.length);
-		 LoadPopUp("divKaizenSheet","kaizen_input.kaizen?q=2&Kaizen="+encodeURIComponent(Kaizen)+"&DKaizen=Y&KZNBKeyid="+KZNBKeyid+"&kznKeyid="+encodeURIComponent(KaizenNo)+"&flId="+FNLNID+"&KZNBFlid="+FNLNID+"&Suggestedby="+encodeURIComponent(Suggestedby)+"&Suggestnid="+Suggestnid+"&ThemeCat="+encodeURIComponent(ThemeCat)+"&BenefitArea="+BenefitArea+"&themeName="+encodeURIComponent(themeName)+"&Mode=create&mode=create",true,"1170px","590px","6px","5%","multiSelectOk_Callback","Kaizen Idea Sheet","",true);
+		 LoadPopUp("divKaizenSheet","kaizen_input.kaizen?q=2&Kaizen="+encodeURIComponent(Kaizen)+"&DKaizen=Y&KZNBKeyid="+KZNBKeyid+"&kznKeyid="+encodeURIComponent(KaizenNo)+"&flId="+FNLNID+"&KZNBFlid="+FNLNID+"&Suggestedby="+encodeURIComponent(Suggestedby)+"&Suggestnid="+Suggestnid+"&ThemeCat="+encodeURIComponent(ThemeCat)+"&BenefitArea="+BenefitArea+"&themeName="+encodeURIComponent(themeName)+"&Mode=create&mode=create",true,"90%","90%","6px","5%","multiSelectOk_Callback","Kaizen Idea Sheet","",true);
 	}
 	else{
 		LoadPopUp("divKaizenSheet","kaizen_input.kaizen?q=2&KZNBKeyid="+KZNBKeyid+"&KZNBFlid="+FNLNID+"&Suggestedby="+encodeURIComponent(Suggestedby)+"&Suggestnid="+Suggestnid+"&ThemeCat="+encodeURIComponent(ThemeCat)+"&themeName="+encodeURIComponent(themeName)+"&Mode=create",true,"1170px","590px","6px","5%","multiSelectOk_Callback","Kaizen Idea Sheet","",true);

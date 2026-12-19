@@ -108,8 +108,7 @@ public class KaizenServiceImpl implements KaizenServices {
 			BdmTlYycountermeasurelink bdmTlYycountermeasurelink = fillYYLinkValues(newKznTlMst, kaizenFormBean);
 			GenTlDocupdates genTlDocupdates = fillDocUpdates(newKznTlMst, kaizenFormBean);
 			QtmTlCustcomplaintdtl qtmTlCustcomplaintdtl = fillCustomerDetails(newKznTlMst, kaizenFormBean);
-			// return
-			 //kznTlMstDao.create(newKznTlMst,bdmTlYycountermeasurelink,genTlDocupdates,qtmTlCustcomplaintdtl);
+			// return kznTlMstDao.create(newKznTlMst,bdmTlYycountermeasurelink,genTlDocupdates,qtmTlCustcomplaintdtl);
 			return kznServiceApi.insertRecord(newKznTlMst, bdmTlYycountermeasurelink, genTlDocupdates,
 					qtmTlCustcomplaintdtl);
 

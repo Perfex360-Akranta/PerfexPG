@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import com.akranta.tpm.controller.UIUtils;
 import com.akranta.tpm.dao.sql.KznTlMstSql;
 
 import net.sf.json.JSONObject;
@@ -16,6 +17,7 @@ public class KznTlMst {
 	private List<KznTlLosslink> LossLink;
 	private List<KznTlGraphdata> graphData;
 	private KznTlHdmst kznTlHdmst;
+	private String kzndTradeid;
 
 	public enum tableFldConstants {
 		keyid, date, factoryid, tpmpillarid, sectionid, cellid, machineid, lossid, resultarea, teammembers, theme,
@@ -880,6 +882,15 @@ public class KznTlMst {
 	public List<KznTlGraphdata> getGraphData() {
 		return graphData;
 	}
+	
+	public void setKzndTradeid(String kzndTradeid) {
+		this.kzndTradeid = kzndTradeid;
+	}
+
+	public String getKzndTradeid() {
+		return kzndTradeid;
+	}
+	
 /*
 	public String toJsonManual() {
 		StringBuilder sb = new StringBuilder();
@@ -986,11 +997,62 @@ public class KznTlMst {
 	 * return val; }
 	 */
 
+//	  public String toJsonManual() {
+//		    StringBuilder sb = new StringBuilder();
+//		  
+//		    sb.append("{");
+//		    
+//		    // Define the date formatter for ISO format
+//		    DateTimeFormatter isoFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+//		    
+//		    boolean first = true;
+//		    for (tableFldConstants field : tableFldConstants.values()) {
+//		        int index = field.ordinal();
+//		        if (index < saveArray.length) {
+//		            if (!first)
+//		                sb.append(",");
+//		            sb.append("\"").append(field.name()).append("\":");
+//		            Object val = saveArray[index];
+//		            
+//		            if (field.name(). equals("keyid")  && val == null) {
+//		                sb.append("null");
+//		            } else if (val == null) {
+//		                sb.append("\"{}\"");
+//		            } else {
+//		                // Check if the value is a date/time type and format it
+//		                if (val instanceof LocalDateTime) {
+//		                    sb.append("\"").append(((LocalDateTime) val).format(isoFormatter)).append("\"");
+//		                } else if (val instanceof java.util.Date) {
+//		                    LocalDateTime ldt = LocalDateTime.ofInstant(
+//		                        ((java.util.Date) val).toInstant(), 
+//		                        java.time.ZoneId.systemDefault()
+//		                    );
+//		                    sb.append("\"").append(ldt.format(isoFormatter)).append("\"");
+//		                } else {
+//		                    sb.append("\"").append(val.toString()).append("\"");
+//		                }
+//		            }
+//		            first = false;
+//		        }
+//		    }
+//		    
+//		    sb.append("}");
+//		    return sb.toString();
+//		}
+	  
 	  public String toJsonManual() {
 		    StringBuilder sb = new StringBuilder();
 		  
 		    sb.append("{");
+		    sb.append("\"tradeId\":");
+		    if(UIUtils.isValidKeyId(getKzndTradeid())) {
+		    	sb.append("\"").append(getKzndTradeid()).append("\",");
+		    }else {
+		    	sb.append(getKzndTradeid()).append(",");
+		    }
 		    
+		    sb.append("\"mst\":");
+		    sb.append("{");
 		    // Define the date formatter for ISO format
 		    DateTimeFormatter isoFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 		    
@@ -1024,7 +1086,7 @@ public class KznTlMst {
 		            first = false;
 		        }
 		    }
-		    
+		    sb.append("}");
 		    sb.append("}");
 		    return sb.toString();
 		}

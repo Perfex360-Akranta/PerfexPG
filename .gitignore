@@ -1,21 +1,49 @@
-# Java class files
+
+# Compiled Java files
 *.class
 
-
-# Eclipse compiled output
-WebContent/WEB-INF/classes/
-
-# Java build output
-target/
+# Build output
+bin/
 build/
+target/
+out/
 
-# Eclipse
+# Eclipse settings
+.settings/
 .classpath
 .project
-.settings/
+.factorypath
 
-# VS Code
-.vscode/
+# IDE files
+.metadata/
+*.launch
+.idea/
+*.iml
 
-# Logs
+# Tomcat
+work/
+temp/
+logs/
 *.log
+
+# Java archives (optional)
+# *.jar
+# *.war
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Node modules (if present)
+node_modules/

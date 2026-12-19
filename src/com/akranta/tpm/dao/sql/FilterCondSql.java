@@ -635,6 +635,9 @@ public static String getKAIZENRelatedCondStr(CommonFilter commonFilter)
 {
 	StringBuffer str = new StringBuffer();	
 	str.append( getCommonRelatedCondStr(commonFilter));
+	
+	str.append( getComboSelectionId(commonFilter.getRoleId(),"APPROLEID"));//MADHAN ADD FOR APPROVAL
+	
 	str.append( getComboSelectionId(commonFilter.getImprovmntNoid(),"IMPROVENOID"));
 	str.append( getFieldValue(commonFilter.getImprovementDate(),"IMPRVDATE"));
 	str.append( getComboSelectionId(commonFilter.getPillarid(),"PILLERID"));

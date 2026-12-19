@@ -260,7 +260,7 @@ function messageBoard_successCalback(result){
 
 	
 	jQuery('#ImgMail').click(function(){
-		//openEmailPopup();		
+		openEmailPopup();		
 	});
 	jQuery('#ImgViewReport').click(function(){
 		var fileName=jQuery("#hdnreportFileName").val();

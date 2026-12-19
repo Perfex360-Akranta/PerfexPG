@@ -1048,8 +1048,9 @@ private void mmcInputMastertbl(HttpServletRequest request, HttpServletResponse r
 				form.append("</div>");
 			
 			}
+		onReady.append(script);//madhan
 		onReady.append(" });");
-		onReady.append(script);
+		//onReady.append(script);//madhan
 		onReady.append("</script> ");
 		onReady.append(form);
 		//if(  selectionType.equals("F"))

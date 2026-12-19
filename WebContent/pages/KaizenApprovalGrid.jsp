@@ -15,7 +15,8 @@ function frmApproval_afterLoadCallBack(){
 
 function viewGrid(url,filterString)
 {	
-	
+	 var appRole = jQuery("#hdnUserRole").val();
+	filterString += "&appRole="+encodeURIComponent(appRole)
 	processGridnew(url,filterString,"kaizenApproval","pager","","doubleClickGrid");
 	return true;
     
@@ -36,6 +37,8 @@ function doubleClickGrid(rowid)
 	var ThemeCat=jQuery("#kaizenApproval").getCell(rowid,'THEMECATEGORYKEYID');
     var themeName=jQuery("#kaizenApproval").getCell(rowid,"THEME");
     var benFitArea=jQuery("#kaizenApproval").getCell(rowid,"RESULTAREA");
+    
+   
 	//alert(keyId +"Keyid");
 	var url = jQuery("#kaizenApproval").jqGrid('getGridParam', 'url');
 	url = url.replace('getData','input');

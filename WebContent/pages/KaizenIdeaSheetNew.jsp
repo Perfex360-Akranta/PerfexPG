@@ -18,6 +18,7 @@ jQuery(document).ready(function(){
 	var ThemeName=jQuery("#hdnThemeName").val();
 	var locationId=jQuery("#hdnlocationId").val();
 	fillComboBox("frmImprovementPrj","cmbkznmIndustry","IndustryCategory.kaizen","",false); 
+	fillComboBox("frmImprovementPrj","cmbkzndTradeid","trade.commonFilter");
 	 jQuery("#cmbKznmThemecategoryid").combobox('setValue',chknewoneid); 
 	// alert(themename +"  "+ ThemeName+"  "+benArea +""+ chknewoneid);
  	 if(themename===''||themename==='undefined'||themename===null){
@@ -45,6 +46,7 @@ jQuery(document).ready(function(){
  	} */
  	
 var thmCate=jQuery("#cmbKznmThemecategoryid").combobox('getValue'); //jQuery('#hdnKznmThemecategoryid').val();
+//checkThemeCategory(thmCate);
 //alert(thmCate);
 	//var ThemeCategory=jQuery('#hdnKznmThemecategoryid').val();
 	var kaizen=jQuery("#hdnKaizen").val();
@@ -120,8 +122,18 @@ var thmCate=jQuery("#cmbKznmThemecategoryid").combobox('getValue'); //jQuery('#h
     var wwmsKey = jQuery('#cmbkznmKeyid').combobox('getValue');
 	//var kznFiprojNoname = jQuery('#cmbkznmFipNumber').combobox('getValue');
     fillComboBox("frmImprovementPrj","cmbkznmWwmsKeyid","combo_whywhy.kaizen?wwmsKeyid="+wwmsKey);
+    var thmCat=jQuery("#cmbKznmThemecategoryid").combobox('getValue');
+    //alert("thmCat:"+thmCat);
+    var modeThem = jQuery('#frmMode').val();
+    //alert(modeThem);
+    if(modeThem=="modify" || modeThem =="create"){
+    	 checkThemeCategory(thmCat);
+    }
     
     var kaizenId = jQuery('#cmbkznmKeyid').combobox('getValue');
+   
+    
+   
 	//processGridnew("Pillar_input.kaizen","?kaizenId="+kaizenId,"pillarGrid","pillarPager","","","","pillarGrid_OnCompleteLoad");
 	//processGridnew("kznGraphData_input.kaizen","?kaizenId="+kaizenId,"khzGraphDataGrid","khzGraphDataPager","","","","kznGraphDataOnload");
 	processGridnew("kznHdScan_input.kaizen","?row=0","kznHDGrid","kznHDPager","","","","kznHDGrid_OnGridload");
@@ -995,6 +1007,9 @@ function  getSelectType(value){
 
 	jQuery("#txtKznmBenefitvalue").val('');
 	if(value=="NS"){
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+		
 		jQuery("#btnkpi").hide();
 		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
 		jQuery("#inid").text('(INR)');
@@ -1006,6 +1021,9 @@ function  getSelectType(value){
 		}
 	 
 	   else if(value=="GE5"){
+		   jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
+			
 		   if(locationId=='LCN0000001'){   
 		jQuery("#lblkpi").addClass("mandatory-lbl");
 		jQuery("#lblbaseline").addClass("mandatory-lbl");
@@ -1034,6 +1052,8 @@ function  getSelectType(value){
 	   }
 
 	   else if(value=="GE1C"){
+		   jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
 		   if(locationId=='LCN0000001'){   
 		jQuery("#lblkpi").addClass("mandatory-lbl");
 		jQuery("#lblbaseline").addClass("mandatory-lbl");
@@ -1063,7 +1083,10 @@ function  getSelectType(value){
 
 	
 	
-	else if(value=="LE5"){   
+	else if(value=="LE5"){  
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+		
 		jQuery("#txtKznmBenefitvalue").prop('maxlength','6');
 		jQuery("#btnkpi").hide();
 		jQuery("#lblkpi").removeClass("mandatory-lbl");
@@ -1078,6 +1101,30 @@ function  getSelectType(value){
 		jQuery("#txtKznmBenefitvalue").prop('maxlength','6');
 		}
 	else if(value=="S"){
+		
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+		
+		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
+		jQuery("#lblkpi").removeClass("mandatory-lbl");
+		jQuery("#lblbaseline").removeClass("mandatory-lbl");
+		jQuery("#lblkznmTarget").removeClass("mandatory-lbl");
+	}
+	else if(value=="VK"){
+		
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+		
+		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
+		jQuery("#lblkpi").removeClass("mandatory-lbl");
+		jQuery("#lblbaseline").removeClass("mandatory-lbl");
+		jQuery("#lblkznmTarget").removeClass("mandatory-lbl");
+	}
+	else if(value=="EM"){
+		jQuery("#lblTradeId").show();
+		jQuery("#Tradeid").show();
+		jQuery("#lblTradeId").addClass("mandatory-lbl");
+		
 		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
 		jQuery("#lblkpi").removeClass("mandatory-lbl");
 		jQuery("#lblbaseline").removeClass("mandatory-lbl");
@@ -1085,6 +1132,8 @@ function  getSelectType(value){
 	}
 	else{
 		//jQuery("#btnkpi").hide(); 
+		jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
 		if(mode!="view" && mode !="completion" && mode!="Approval" )
 			enableFields("txtKznmBenefitvalue");
 		else
@@ -1108,9 +1157,13 @@ function  getSelectType(value){
 			benTypeVal="BTSSAFETY";
 		else if(benselval=="LE5")
 			benTypeVal="BTSL5L";
+		else if(benselval=="VK")
+			benTypeVal="BTSVK";
+		else if(benselval=="EM")
+			benTypeVal="BTSEM";
 		
 			//workFlow("divKznWorkFlow",false,benTypeVal, kaizenId, "KZNBTS");
-			workFlow("divKznWorkFlow",false,benTypeVal,kaizenId,"KZNBTS",flid,minDate,"","N");
+			//workFlow("divKznWorkFlow",false,benTypeVal,kaizenId,"KZNBTS",flid,minDate,"","N");
 }
 
 
@@ -1123,6 +1176,9 @@ function frmImprovementPrjcmbKznmBenefittype_onSelect(record){ // getSelectType(
 
 	jQuery("#txtKznmBenefitvalue").val('');
 	if(value=="NS"){
+		 jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
+			
 		jQuery("#btnkpi").hide();
 		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
 		jQuery("#inid").text('(INR)');
@@ -1134,6 +1190,9 @@ function frmImprovementPrjcmbKznmBenefittype_onSelect(record){ // getSelectType(
 		}
 	 
 	   else if(value=="GE5"){
+		   jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
+	   
 		   if(locationId=='LCN0000001'){   
 		jQuery("#lblkpi").addClass("mandatory-lbl");
 		jQuery("#lblbaseline").addClass("mandatory-lbl");
@@ -1162,6 +1221,9 @@ function frmImprovementPrjcmbKznmBenefittype_onSelect(record){ // getSelectType(
 	   }
 
 	   else if(value=="GE1C"){
+		   jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
+	   
 		   if(locationId=='LCN0000001'){   
 		jQuery("#lblkpi").addClass("mandatory-lbl");
 		jQuery("#lblbaseline").addClass("mandatory-lbl");
@@ -1191,7 +1253,10 @@ function frmImprovementPrjcmbKznmBenefittype_onSelect(record){ // getSelectType(
 
 	
 	
-	else if(value=="LE5"){   
+	else if(value=="LE5"){ 
+		 jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
+	
 		jQuery("#txtKznmBenefitvalue").prop('maxlength','6');
 		jQuery("#btnkpi").hide();
 		jQuery("#lblkpi").removeClass("mandatory-lbl");
@@ -1206,12 +1271,38 @@ function frmImprovementPrjcmbKznmBenefittype_onSelect(record){ // getSelectType(
 		jQuery("#txtKznmBenefitvalue").prop('maxlength','6');
 		}
 	else if(value=="S"){
+		 jQuery("#lblTradeId").hide();
+			jQuery("#Tradeid").hide();
+	
+		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
+		jQuery("#lblkpi").removeClass("mandatory-lbl");
+		jQuery("#lblbaseline").removeClass("mandatory-lbl");
+		jQuery("#lblkznmTarget").removeClass("mandatory-lbl");
+	}
+else if(value=="VK"){
+		
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+		
+		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
+		jQuery("#lblkpi").removeClass("mandatory-lbl");
+		jQuery("#lblbaseline").removeClass("mandatory-lbl");
+		jQuery("#lblkznmTarget").removeClass("mandatory-lbl");
+	}
+	else if(value=="EM"){
+		jQuery("#lblTradeId").show();
+		jQuery("#Tradeid").show();
+		jQuery("#lblTradeId").addClass("mandatory-lbl");
+		
 		disableField("frmImprovementPrj", "txtKznmBenefitvalue");
 		jQuery("#lblkpi").removeClass("mandatory-lbl");
 		jQuery("#lblbaseline").removeClass("mandatory-lbl");
 		jQuery("#lblkznmTarget").removeClass("mandatory-lbl");
 	}
 	else{
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+	
 		//jQuery("#btnkpi").hide(); 
 		if(mode!="view" && mode !="completion" && mode!="Approval" )
 			enableFields("txtKznmBenefitvalue");
@@ -1236,6 +1327,10 @@ function frmImprovementPrjcmbKznmBenefittype_onSelect(record){ // getSelectType(
 			benTypeVal="BTSSAFETY";
 		else if(benselval=="LE5")
 			benTypeVal="BTSL5L";
+		else if(benselval=="VK")
+			benTypeVal="BTSVK";
+		else if(benselval=="EM")
+			benTypeVal="BTSEM";
 		
 			//workFlow("divKznWorkFlow",false,benTypeVal, kaizenId, "KZNBTS");
 			workFlow("divKznWorkFlow",false,benTypeVal,kaizenId,"KZNBTS",flid,minDate,"","N");
@@ -1418,6 +1513,17 @@ function frmImprovementPrj_beforeSubmit(){
     	   }
     }
     }
+	
+    if(benefitype=="EM")
+	{
+		
+		var trade = getFieldValue('cmbkzndTradeid','frmImprovementPrj'); // jQuery('#cmbkzndTradeid').val();
+		if(trade==''||trade==null||trade.length==0){
+		alert("Select Trade ");
+					return false;
+		} 
+
+	}
     // alert(3);
     if((frmMode=="view")){//mode=="Approval" ||  frmMode=="APPROVAL"||  &&(roleName!="FINANCE")
 		popupCommonErrorMsg("Kaizen Can not be save data in " + frmMode + " Mode. ");
@@ -1929,6 +2035,10 @@ function loadWorkFlow() {
 	
 	//alert(" flid :: "+flid);
 	
+	if(benselval!="EM"){
+		jQuery("#lblTradeId").hide();
+		jQuery("#Tradeid").hide();
+	}
 	var benTypeVal="";
 	
 	if(benselval=="GE5")
@@ -1941,6 +2051,10 @@ function loadWorkFlow() {
 		benTypeVal="BTSL5L";
 	else if(benselval=="GE1C")
 		benTypeVal="BTSG1C";
+	else if(benselval=="VK")
+		benTypeVal="BTSVK";
+	else if(benselval=="EM")
+		benTypeVal="BTSEM";
 	
 	var kaizenId = jQuery('#cmbkznmKeyid').combobox('getValue');
 	//alert(kaizenId);
@@ -2181,6 +2295,7 @@ function  frmImprovementPrjcmbkznmKpiid_onSelect(record)
 
 function  frmImprovementPrjcmbKznmThemecategoryid_onSelect(record)
 {
+	checkThemeCategory(record.id);
 	var KEYID=record.id;
 	var kzbnkznmKeyid=jQuery('#hdnKznmKzbnkeyid').val();
 
@@ -2543,6 +2658,43 @@ function GridRefresh_Callback(record){
 
 }
 
+
+ 
+	var originalBenefitData = null;
+
+	function checkThemeCategory(themeCategory) {
+
+	    themeCategory = themeCategory ??
+	        jQuery('#cmbKznmThemecategoryid').combobox('getValue');
+
+	    var $benefitType = jQuery('#cmbKznmBenefittype');
+
+	    if (!$benefitType.hasClass('combobox-f')) {
+	        return;
+	    }
+
+	    // Store original options once
+	    if (originalBenefitData === null) {
+	        originalBenefitData =
+	            $benefitType.combobox('getData').slice();
+	    }
+
+	    var isCostSavings = themeCategory === 'KCT0000002';
+
+	    var filteredData = originalBenefitData.filter(function(item) {
+	        return !(isCostSavings && item.id === 'NS');
+	    });
+
+	    var currentValue = $benefitType.combobox('getValue');
+
+	    $benefitType.combobox('loadData', filteredData);
+
+	    if (isCostSavings && currentValue === 'NS') {
+	        $benefitType.combobox('clear');
+	    } else {
+	        $benefitType.combobox('setValue', currentValue);
+	    }
+	}
 </script>
 <form id="frmImprovementPrj" name="frmImprovementPrj" >
 <div id = "wrapperRpt" >
@@ -3010,9 +3162,10 @@ function GridRefresh_Callback(record){
 						<span><label style="padding-left: 46px;">Cost of Equipment /hr</label></span>
 						<span><label style="padding-left: 36px;">Total Cost /hr</label></span>
 						<span id="lblVerifyAmount"><label style="padding-left: 66px;">Verified Amount</label></span>
+						<span id="lblTradeId"><label style="padding-left: 46px;">Trade</label></span>
 					</div> 
                		<div   style="width:1152px;"> 
-               		    <select class="easyui-text" id="cmbKznmBenefittype" name="cmbKznmBenefittype" panelHeight=80px;  style="width:  100px; /* height: 21px; */"    ${ requestScope.kaizenFormBean.disableForm ? 'readonly="readonly"' : ''} onchange='getSelectType(this.value)'>
+               		    <select class="easyui-combobox" id="cmbKznmBenefittype" name="cmbKznmBenefittype" panelHeight=80px;  style="width:  100px; /* height: 21px; */"    ${ requestScope.kaizenFormBean.disableForm ? 'readonly="readonly"' : ''} onchange='getSelectType(this.value)'>
 							<option value='NS'>No Savings</option>
 							<%
 							if(!"modify".equals(request.getAttribute("frmMode"))){
@@ -3025,6 +3178,8 @@ function GridRefresh_Callback(record){
 							<option value='LE5'><=5 Lakh</option>
 							<option value='GE5'>>5 Lakh</option>
 							<option value='GE1C'>>=1 Crore</option>
+							<option value='VK'>Visual Kaizen</option>
+							<option value='EM'>Easy Maintainance</option>
 							
 						</select>
 						
@@ -3037,8 +3192,11 @@ function GridRefresh_Callback(record){
 						<span style="padding-left: 20px;">	<input class="easyui-text" type="text" id="txtKznmCostperequipment" name="txtKznmCostperequipment"  value="${requestScope.kznTlMst.kznmCostperequipment}"  maxlength="7"   ${ requestScope.kaizenFormBean.disableForm ? 'readonly="readonly"' : ''}/></span>
 						<span style="padding-left: 33px;">	<input class="easyui-text" type="text" id="txtBTSTotalcost" name="txtkznmBTSTotalcost" /></span>
 				        <span style="padding-left: 16px;">	<input class="easyui-text" type="text" id="txtkznmVerifyamount" name="txtkznmVerifyamount" maxlength="10" value="${requestScope.kznTlMst.kznmVerifyamount}" /></span>
-				  		  <div style="padding-left:830px;margin-top:-40px">
+				  		  <span id="Tradeid" style="padding-left: 1px;">	<input class="easyui-combobox" id="cmbkzndTradeid" name="cmbkzndTradeid"   value="${requestScope.kznTlMst.kzndTradeid}"  /></span>
+				       
+				  		  <div style="padding-left:980px;margin-top:-40px">
 				        <span  id="KZNFilemgr" style="padding-left:10px;" ></span>
+				        
 				  		<!--  <span style="padding-left: 16px;" > <input type="file" name="fileName" id="fileName" /></span> 
 						</div>
 						<span  style="padding-left:20px; width:220px;height:20px;"  id = "fileUploadDocMgr"></span>

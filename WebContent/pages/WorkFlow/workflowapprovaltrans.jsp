@@ -395,7 +395,7 @@ function frmWorkFlowApp_successsCallback(result){
 	var workFlowSuccessCallBack = transCode+"_successCallback";	
 	//alert(workFlowSuccessCallBack +" workFlowSuccessCallBack ");
 	dynamicFunctionCall(workFlowSuccessCallBack,args);	//FIPRODEFGE5L
-	if(transCode == "KZNBTS" ||transCode == "BTSL5L"||transCode == "BTSSAFETY" || transCode == "BTSG1C"||transCode == "BTSG5L" ||transCode=="BTSNOSAVIN" ){
+	if(transCode == "KZNBTS" ||transCode == "BTSL5L"||transCode == "BTSSAFETY" || transCode == "BTSG1C"||transCode == "BTSG5L" ||transCode=="BTSNOSAVIN" || transCode=="BTSVK" ||transCode=="BTSEM" ){
 		
 		var GridRefreshCallback = "GridRefresh_Callback";	
 		

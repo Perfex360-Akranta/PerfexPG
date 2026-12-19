@@ -22,7 +22,7 @@
 						"sectionCombo.commonFilter");
 				fillComboBox("frmGrdBsdTrgCal", "cmbCellid","cellCombo.commonFilter");
 				fillComboBox("frmGrdBsdTrgCal", "cmbGdstTradeId",
-						"trade.commonFilter");
+						"ettrade.ntrc");
 				fillComboBox("frmGrdBsdTrgCal", "cmbGdstUniquePosition",
 						"roleMst.commonFilter");
 				var factId = jQuery("#frmGrdBsdTrgCal input[id='factory']").val();
@@ -89,6 +89,10 @@ jQuery("#btnTopicMaster").attr("disabled",true).addClass("ui-state-disabled");
 		processGridnew(url, filterString, "trgCalendarGrid", "pager", "", "","","onLoadComplete");
 
 	}
+	//gopi
+	var pendingUniqPopup = null;
+	var reselectKeyId = null;
+	//gopi
 
 
 	jQuery("#btnView").click(
@@ -474,6 +478,14 @@ function trgCalendarGridbtnUniqFactAdd_onClick(result) {
         // var Ism= getSelectdRowsAtt('trgCalendarGrid', 'chkAbnmShutdownmaint', '');
 
         if (gridval !== "") {
+        	
+        	//gopi
+            pendingUniqPopup = "&fliId=" + flid
+                 + "&locaionId=" + locaionId
+                 + "&sectionId=" + sectionId
+                 + "&trngType=" + trngType
+                 + "&trngDuration=" + trngDuration;
+           //gopi
 
             // Encode the JSON string so [ { } " , etc. don’t break the URL
             var calendarDetailsParam = encodeURIComponent(gridval);
@@ -577,13 +589,35 @@ function trgCalendarGridbtnUniqFactAdd_onClick(result) {
 		jQuery('#hdnCalKeyId').val(trgCalId);
 
 		var mode = "create";
+		//gopi----
+		reselectKeyId = (pendingUniqPopup != null) ? trgCalId : null;
+		//gopi----
 		processGridnew("trngcalendarGridEntry_input.gbtc", "?q=2&trgCalId="+trgCalId + "&mode=" + mode, "trgCalendarGrid", "pager", "",
 				"", "", "onLoadComplete");
+		//gopi
+	    if (pendingUniqPopup != null) {
+    var extra = pendingUniqPopup;
+    pendingUniqPopup = null;
+    LoadPopUp("divUniquePositionFaculty",
+        "trngCalUniquePosition_input.gbtc?q=2&trgCalId=" + trgCalId + extra,
+        true, "93%", "93%", "1%", "1%", "", "", false, false);
+}//gopi
 	}
 	
 
 	function onLoadComplete(id) {
 		var rowid = jQuery("#trgCalendarGrid").jqGrid('getDataIDs');
+		//--------gopi
+		if (reselectKeyId != null) {
+    for (var r = 0; r < rowid.length; r++) {
+        var k = jQuery("#trgCalendarGrid").jqGrid('getCell', rowid[r], "txtEtcmKeyid");
+        if (jQuery.trim(k) == reselectKeyId) {
+            jQuery("#trgCalendarGrid").jqGrid('setSelection', rowid[r], true);
+            jQuery('#jqg_trgCalendarGrid_' + rowid[r]).prop('checked', true);
+            break;
+        }
+    }
+}//----------gopi
 		if (rowid.length > 0) {
 			/* jQuery('input:checkbox[name=jqg_trgCalendarGrid_' + rowid + ']')
 					.attr('checked', true); */
@@ -625,7 +659,10 @@ function trgCalendarGridbtnUniqFactAdd_onClick(result) {
 			var empcnt="0";//jQuery("#hdnEmpCnt").val();
 			//alert(flid +" flid" +locationId);
 		
-			reloadCombo("frmGrdBsdTrgCal","cmbEtcmTopicid_trgCalendarGrid" + "_" + rowId,"topic_fillcombo.gbtc?&flId="+locationId);
+			//reloadCombo("frmGrdBsdTrgCal","cmbEtcmTopicid_trgCalendarGrid" + "_" + rowId,"topic_fillcombo.gbtc?&flId="+locationId);
+			//gopi
+			reloadCombo("frmGrdBsdTrgCal","cmbEtcmTopicid_trgCalendarGrid" + "_" + rowId,"topic_fillcombo.gbtc");
+			//gopi
             reloadCombo("frmGrdBsdTrgCal","cmbEtcmVenue_trgCalendarGrid" + "_" + rowId,"entVenueCombo.entbatch?&flId="+flid);
 
 	  		 numericTextBox("txtEtcmPermittedStrength_trgCalendarGrid" + "_" + rowId);
@@ -667,6 +704,16 @@ function trgCalendarGridbtnUniqFactAdd_onClick(result) {
 		else{
 		trgCompletedCheck(rowId);
 		}
+		
+		// allow typing in row controls; stop grid from hijacking mouse/key events
+		jQuery("#trgCalendarGrid tr#" + rowId)
+		    .off(".keyfix")
+		    .on("mousedown.keyfix keydown.keyfix click.keyfix",
+		        ".combo, .datebox, input, select, textarea",
+		        function (e) {
+		            e.stopPropagation();
+		        });
+
 	}
 			 	  	 
 			 	  	 
@@ -925,6 +972,9 @@ function trgCalendarGridbtnUniqFactAdd_onClick(result) {
 	    
 jQuery("#btnSave").click(function () {
 
+	//gopi
+	pendingUniqPopup = null;  
+	//gopi
     var rowid = jQuery("#trgCalendarGrid").jqGrid("getGridParam", "selrow");
     var refDocId = jQuery("#trgCalendarGrid").jqGrid('getCell', rowid, "txtEtcmKeyid");
 

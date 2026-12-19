@@ -831,6 +831,11 @@ import com.akranta.tpm.utils.ReqtParamNameConst;
 				CommonFilter commonFilter = populateCommonFilter(request,"KaizenApprovalCommonFilter", true);
 				
 				String mode = request.getParameter("mode");
+				
+				String AppRoleId = request.getParameter("appRole");
+				ComboFilter role = new ComboFilter();
+				role.setId(AppRoleId);
+				commonFilter.setRoleId(role);
 				mode = "APPROVAL";
 				CommonMessage.debugMsg(" Inside Servlet mode :: "+mode);
 				commonFilter.setMainGroup(mode);

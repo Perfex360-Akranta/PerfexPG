@@ -24,7 +24,7 @@
 				fillComboBox("frmGrdBsdTrgCalView", "cmbCellid",
 						"cellCombo.commonFilter");
 				fillComboBox("frmGrdBsdTrgCalView", "cmbGdstTradeId",
-						"trade.commonFilter");
+						"ettrade.ntrc");
 				fillComboBox("frmGrdBsdTrgCalView", "cmbGdstUniquePosition",
 						"roleMst.commonFilter");
 				/* var factId = jQuery("#frmGrdBsdTrgCalView input[id='factory']").val();

@@ -2468,7 +2468,7 @@ function fillComboBox(formName, id, url, searchContains, remote, multiple){
 }*/
 
 
-var selecting = false;//madhan
+/*var selecting = false;//madhan
 
 function fillComboBox(formName, id, url, searchContains, remote, multiple){
 
@@ -2495,35 +2495,22 @@ function fillComboBox(formName, id, url, searchContains, remote, multiple){
         panelHeight: 130,
 
 		
-        /* ✅ USER ACTION DETECTION */
+        // ✅ USER ACTION DETECTION 
         onShowPanel: function () {
-			//alert("select from combobox");
            // EASYUI_COMBO.isUserAction = true;
 			jQuery(this).data("isUserAction", true);
-			//alert("select from combobox:"+EASYUI_COMBO.isUserAction);
         },
 		
 		
 
         onLoadSuccess: function () {
             var fnName = formName + id + '_onLoadSuccess';
-			//alert("onLoadSuccess:"+fnName);
+			
             dynamicFunctionCall(fnName, []);
         },
 
         onSelect: function (record) {
-			//alert("before "+id+":"+record);
-			
-			//alert("before "+id+":"+EASYUI_COMBO.isUserAction);
-
-            /* ❌ IGNORE AUTO RELOAD / setValue */
-            /*if (!EASYUI_COMBO.isUserAction || EASYUI_COMBO.isAutoSelect) {
-                EASYUI_COMBO.isUserAction = false;
-               // EASYUI_COMBO.isAutoSelect = false;
-                return;
-            }
-			selecting = true;
-            EASYUI_COMBO.isUserAction = false;*/
+		
 			var $this = jQuery(this);
 			var isUserAction = $this.data("isUserAction") || false;
 
@@ -2535,7 +2522,6 @@ function fillComboBox(formName, id, url, searchContains, remote, multiple){
 			    selecting = true;
 			    $this.data("isUserAction", false);
 
-            /* ✅ USER SELECT ONLY */
             var fnName = formName + id + '_onSelect';
             dynamicFunctionCall(fnName, [record]);
         },
@@ -2552,8 +2538,7 @@ function fillComboBox(formName, id, url, searchContains, remote, multiple){
 			           return;
 			       }
 				 
-			/*alert("oldValue :"+oldValue);
-			alert( id + newValue);*/
+	
 			//if (oldValue !== "" && (!newValue || newValue === "")){
 		if (oldValue.length !== 0 &&  (!newValue || newValue.length == 0 )){
 				var clearRecord = {
@@ -2570,7 +2555,122 @@ function fillComboBox(formName, id, url, searchContains, remote, multiple){
 	
 	
 
-    /* search contains */
+    // search contains 
+    if(searchContains){
+        $combo.combobox({
+            filter: function(q, row){
+                var opts = jQuery(this).combobox('options');
+                return row[opts.textField]
+                    .toLowerCase()
+                    .indexOf(q.toLowerCase()) >= 0;
+            }
+        });
+    }
+}*/
+
+var selecting = false;//madhan
+
+function fillComboBox(formName, id, url, searchContains, remote, multiple){
+
+    url = removeValueFromUrl(url,"combokey");
+    var comboKey ="combokey="+getFieldValue(id);
+
+    if(url.indexOf("?") < 0)
+        url = url + "?" + comboKey;
+    else
+        url = url + "&" + comboKey;
+
+    if(remote == null || remote == undefined)
+        remote = true;
+
+    var $combo = jQuery('#' + id);
+	var selectedValue = null;
+
+    $combo.combobox({
+        mode: remote == true ? 'remote' : 'local',
+        url: url,
+        dataType: 'json',
+        valueField: 'id',
+        textField: 'text',
+        multiple: multiple,
+        panelHeight: 130,
+
+		
+        // ✅ USER ACTION DETECTION 
+        onShowPanel: function () {
+           // EASYUI_COMBO.isUserAction = true;
+			jQuery(this).data("isUserAction", true);
+        },
+		
+		onHidePanel: function () {
+		    var $this = jQuery(this);
+		    var currentValue = $this.combobox('getValue');
+			//alert("currentValue :"+currentValue);
+		    // If the current value is not the selected ID, clear it
+		    if (currentValue != selectedValue) {
+		        selectedValue = null;
+		        $this.combobox('clear');
+		    }
+		},
+		
+		
+
+        onLoadSuccess: function () {
+            var fnName = formName + id + '_onLoadSuccess';
+			
+            dynamicFunctionCall(fnName, []);
+        },
+
+        onSelect: function (record) {
+		
+			var $this = jQuery(this);
+			var isUserAction = $this.data("isUserAction") || false;
+			
+			// Remember the actual selected ID
+			selectedValue = record.id;
+            //alert("Selected Value:"+selectedValue);
+			    if (!isUserAction || EASYUI_COMBO.isAutoSelect) {
+			        $this.data("isUserAction", false);
+			        return;
+			    }
+
+			    selecting = true;
+			    $this.data("isUserAction", false);
+
+            var fnName = formName + id + '_onSelect';
+            dynamicFunctionCall(fnName, [record]);
+        },
+
+        onUnselect: function () {
+            var fnName = formName + id + '_onUnSelect';
+            dynamicFunctionCall(fnName, []);
+        },
+
+        onChange: function (newValue,oldValue) {//madhan  onClear changed to onChange
+			
+			if (selecting) {
+			           selecting = false;
+			           return;
+			       }
+				 
+	
+			//if (oldValue !== "" && (!newValue || newValue === "")){
+		if (oldValue.length !== 0 &&  (!newValue || newValue.length == 0 )){
+				var clearRecord = {
+					    	    new: newValue,
+					    	    old: oldValue
+					    	}
+                var fnName = formName + id + '_onClear';
+				//alert(fnName);
+                dynamicFunctionCall(fnName, []);
+			}
+        }
+    });
+	
+	
+	
+
+    // search contains 
     if(searchContains){
         $combo.combobox({
             filter: function(q, row){
@@ -2582,6 +2682,7 @@ function fillComboBox(formName, id, url, searchContains, remote, multiple){
         });
     }
 }
+
 function fillComboBoxWithGrid(formName, id, url,searchContains,multiple){
  
 	jQuery('input[id^='+id+']').combobox({
@@ -8850,7 +8951,7 @@ function filterMonthnDateDifference(filterString,days,months)
 	printscreen.close();
 }*/
 
-function PrintDivData(divId) {  
+/*function PrintDivData(divId) {  
     var ctrlcontent = document.getElementById(divId);
 
     var printscreen = window.open('', '', 'width=1300,height=600');
@@ -8883,8 +8984,41 @@ function PrintDivData(divId) {
     printscreen.focus();
     printscreen.print();
     printscreen.close();
-}
+}*/
 
+function PrintDivData(divId) {
+    var ctrlcontent = document.getElementById(divId);
+
+    var printscreen = window.open('', '', 'width=1300,height=700');
+
+    printscreen.document.write(
+        '<html><head><title>Print</title>' +
+        '<style>' +
+        '@page { size: A4 landscape; margin: 10mm; }' +
+        'html, body { margin: 0; padding: 0; }' +
+        '#printWrap { display: inline-block; }' +          
+        'table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; }' +
+        'td, th { white-space: nowrap; padding: 3px 8px; border: 1px solid #000; color: #000 !important; text-align: center; }' +
+        '</style></head><body>' +
+        '<div id="printWrap">' + ctrlcontent.innerHTML + '</div>' +
+        '</body></html>'
+    );
+    printscreen.document.close();
+
+    var wrap = printscreen.document.getElementById('printWrap');
+    var printableWidth  = 1000;   
+    var printableHeight = 660;
+    var realWidth  = wrap.offsetWidth;    
+    var realHeight = wrap.offsetHeight;
+    var scale = Math.min(1, printableWidth / realWidth, printableHeight / realHeight);
+    wrap.style.zoom = scale;
+
+    printscreen.focus();
+    setTimeout(function () {
+        printscreen.print();
+        printscreen.close();
+    }, 300);
+}
 
 // setup grid print capability. Add print button to navigation bar and bind to click.
 

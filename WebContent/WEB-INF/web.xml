@@ -152,6 +152,15 @@
     <servlet-name>QRCodeGenerationServlet</servlet-name>
     <url-pattern>*.qrcgn</url-pattern>
   </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>UserManualServlet</servlet-name>
+    <url-pattern>*.um</url-pattern>
+  </servlet-mapping>
+  <servlet>
+    <servlet-name>UserManualServlet</servlet-name>
+    <servlet-class>com.akranta.tpm.controller.UserManualServlet</servlet-class>
+  </servlet>
   
   <servlet>
     <servlet-name>ToolMonitoringServlet</servlet-name>

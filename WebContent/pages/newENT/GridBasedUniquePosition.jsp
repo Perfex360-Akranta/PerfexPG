@@ -582,7 +582,7 @@ openMasterForm('UniquePositionform_input.topi?q=2&flid='+flid,frmMode.create,'fr
 </script>
 
 <form id='frmGrdUniqPos'>
-<div>
+<div style='min-width:1750px; white-space:nowrap;'>
 
 <td>
 	 			<div class='sub-header' style='margin-top:30px; margin-left:10px; width : 350px;'>

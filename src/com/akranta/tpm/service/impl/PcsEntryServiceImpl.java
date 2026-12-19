@@ -563,7 +563,8 @@ public class PcsEntryServiceImpl implements PcsEntryService {
 		
 		if (UIUtils.isValidKeyId(flid)) {
 			sb.append(" AND PLPM_KEYID IN (SELECT PPFL_PLPM_KEYID FROM PCS_TL_LOSSPHENFACTORYLINK  " );
-			sb.append(" WHERE PPFL_FACTORYID ='" + flid + "' )" );
+//			sb.append(" WHERE PPFL_FACTORYID ='" + flid + "' )" );
+			sb.append(" WHERE PPFL_FACTORYID ='" + flid + "' AND PPFL_ACTIVE = 'Y')" );
 			
 			if (sb.toString().length() >1)
 				comboFilter.setCondSql(sb.toString()); 
