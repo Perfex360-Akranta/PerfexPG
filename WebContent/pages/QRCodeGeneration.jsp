@@ -441,7 +441,7 @@ jQuery("#btnGenQRCode").click(function () {
 });
 
 
-jQuery("#btnPrntQRCode").click(function () {
+/* jQuery("#btnPrntQRCode").click(function () {
 
     var grid = jQuery("#gridQrCodeList");
 
@@ -582,7 +582,425 @@ jQuery("#btnPrntQRCode").click(function () {
     };
 
 });
+ */
+ 
+ /* jQuery("#btnPrntQRCode").click(function () {
 
+	    var grid = jQuery("#gridQrCodeList");
+
+	    var dataIDs = grid.jqGrid('getDataIDs');
+
+	    var perPage = parseInt(
+	        jQuery("#txtQrPerPage").val(), 10
+	    );
+
+	    if (isNaN(perPage) || perPage < 1) {
+	        alert("Enter a valid QR code count per page.");
+	        return;
+	    }
+
+	    var selectedQRs = [];
+
+	    // Collect selected QR codes
+	    for (var i = 0; i < dataIDs.length; i++) {
+
+	        var rowId = dataIDs[i];
+
+	        var isChecked = jQuery(
+	            "#selectCheckbox_" + rowId
+	        ).is(':checked');
+
+	        if (!isChecked) {
+	            continue;
+	        }
+
+	        var img = generateQRCode(rowId);
+
+	        if (!img) {
+	            continue;
+	        }
+
+	        selectedQRs.push({
+	            img: img,
+	            machineNo: grid.jqGrid(
+	                'getCell', rowId, 'MACHINENO'
+	            ),
+	            machineName: grid.jqGrid(
+	                'getCell', rowId, 'MACHINENAME'
+	            ),
+	            section: grid.jqGrid(
+	                'getCell', rowId, 'SECCODE'
+	            ),
+	            cell: grid.jqGrid(
+	                'getCell', rowId, 'CELCODE'
+	            )
+	        });
+	    }
+
+	    if (selectedQRs.length === 0) {
+	        alert("Please select at least one machine.");
+	        return;
+	    }
+
+	    // Automatically calculate columns and rows
+	    var columns = Math.ceil(Math.sqrt(perPage));
+	    var rows = Math.ceil(perPage / columns);
+
+	    var printWindow = window.open(
+	        '', '', 'height=700,width=1000'
+	    );
+
+	    if (!printWindow) {
+	        alert("Please allow pop-ups to print QR codes.");
+	        return;
+	    }
+
+	    var html = '';
+
+	    html += '<html>';
+	    html += '<head>';
+	    html += '<title>QR Code Print</title>';
+
+	    html += '<style>';
+
+	    html += '@page { size: A4; margin: 12mm; }';
+
+	    html += 'body { margin:0; font-family:Arial,sans-serif; }';
+
+	    html += '.qr-page {';
+	    html += 'display:grid;';
+	    html += 'grid-template-columns:repeat(' + columns + ', 1fr);';
+	    html += 'grid-template-rows:repeat(' + rows + ', 1fr);';
+	    html += 'gap:10px;';
+	    html += 'width:100%;';
+	    html += 'height:270mm;';
+	    html += 'page-break-after:always;';
+	    html += 'break-after:page;';
+	    html += '}';
+
+	    html += '.qr-item {';
+	    html += 'display:flex;';
+	    html += 'flex-direction:column;';
+	    html += 'align-items:center;';
+	    html += 'justify-content:center;';
+	    html += 'text-align:center;';
+	    html += 'border:1px solid #ccc;';
+	    html += 'padding:5px;';
+	    html += 'box-sizing:border-box;';
+	    html += 'overflow:hidden;';
+	    html += '}';
+
+	    html += '.qr-item img {';
+	    html += 'width:100px;';
+	    html += 'height:100px;';
+	    html += '}';
+
+	    html += '.qr-item p {';
+	    html += 'margin:4px 0;';
+	    html += 'font-size:12px;';
+	    html += 'word-break:break-word;';
+	    html += '}';
+
+	    html += '@media print {';
+	    html += '.qr-page:last-child {';
+	    html += 'page-break-after:auto;';
+	    html += 'break-after:auto;';
+	    html += '}';
+	    html += '}';
+
+	    html += '</style>';
+	    html += '</head>';
+	    html += '<body>';
+
+	    // Create pages
+	    for (var p = 0; p < selectedQRs.length; p += perPage) {
+
+	        html += '<div class="qr-page">';
+
+	        var pageEnd = Math.min(
+	            p + perPage,
+	            selectedQRs.length
+	        );
+
+	        for (var j = p; j < pageEnd; j++) {
+
+	            var qr = selectedQRs[j];
+
+	            html += '<div class="qr-item">';
+
+	            html += '<img src="' + qr.img + '">';
+
+	            html += '<p><b>' + escapeQrHtml(qr.machineNo) +
+	                    '</b> - ' + escapeQrHtml(qr.machineName) + '</p>';
+
+	            html += '<p>' + escapeQrHtml(qr.section) +
+	                    ' - ' + escapeQrHtml(qr.cell) + '</p>';
+
+	            html += '</div>';
+	        }
+
+	        html += '</div>';
+	    }
+
+	    html += '</body></html>';
+
+	    // Set onload before writing the document
+	    printWindow.onload = function () {
+	        printWindow.focus();
+	        printWindow.print();
+	    };
+
+	    printWindow.document.open();
+	    printWindow.document.write(html);
+	    printWindow.document.close();
+
+	});
+
+	function escapeQrHtml(value) {
+
+	    return String(value == null ? '' : value)
+	        .replace(/&/g, '&amp;')
+	        .replace(/</g, '&lt;')
+	        .replace(/>/g, '&gt;')
+	        .replace(/"/g, '&quot;')
+	        .replace(/'/g, '&#39;');
+	} */
+	
+
+	jQuery("#btnPrntQRCode").click(function () {
+
+	    var grid = jQuery("#gridQrCodeList");
+	    var dataIDs = grid.jqGrid('getDataIDs');
+
+	    var perPage = parseInt(
+	        jQuery("#txtQrPerPage").val(), 10
+	    );
+
+	    if (isNaN(perPage) || perPage < 1 || perPage > 50) {
+	        alert("Enter QR Per Page between 1 and 50.");
+	        return;
+	    }
+
+	    var selectedQRs = [];
+
+	    // Collect selected QR codes
+	    for (var i = 0; i < dataIDs.length; i++) {
+
+	        var rowId = dataIDs[i];
+
+	        var isChecked = jQuery(
+	            "#selectCheckbox_" + rowId
+	        ).is(':checked');
+
+	        if (!isChecked) {
+	            continue;
+	        }
+
+	        var img = generateQRCode(rowId);
+
+	        if (!img) {
+	            continue;
+	        }
+
+	        selectedQRs.push({
+	            img: img,
+	            machineNo: grid.jqGrid(
+	                'getCell', rowId, 'MACHINENO'
+	            ),
+	            machineName: grid.jqGrid(
+	                'getCell', rowId, 'MACHINENAME'
+	            ),
+	            section: grid.jqGrid(
+	                'getCell', rowId, 'SECCODE'
+	            ),
+	            cell: grid.jqGrid(
+	                'getCell', rowId, 'CELCODE'
+	            )
+	        });
+	    }
+
+	    if (selectedQRs.length === 0) {
+	        alert("Please select at least one machine.");
+	        return;
+	    }
+
+	    // Calculate rows and columns
+	    var columns = Math.ceil(Math.sqrt(perPage));
+	    var rows = Math.ceil(perPage / columns);
+
+	    // Open print window
+	    var printWindow = window.open(
+	        '', '', 'height=700,width=1000'
+	    );
+
+	    if (!printWindow) {
+	        alert("Please allow pop-ups to print QR codes.");
+	        return;
+	    }
+
+	    var html = '';
+
+	    html += '<html>';
+	    html += '<head>';
+	    html += '<title>QR Code Print</title>';
+
+	    html += '<style>';
+
+	    html += '@page { size: A4; margin: 12mm; }';
+
+	    html += 'body { margin:0; font-family:Arial,sans-serif; }';
+
+	    html += '.qr-page {';
+	    html += 'display:grid;';
+	    html += 'grid-template-columns:repeat(' + columns + ', 1fr);';
+	    html += 'grid-template-rows:repeat(' + rows + ', 1fr);';
+	    html += 'gap:10px;';
+	    html += 'width:100%;';
+	    html += 'height:270mm;';
+	    html += 'box-sizing:border-box;';
+	    html += 'page-break-after:always;';
+	    html += 'break-after:page;';
+	    html += '}';
+
+	    html += '.qr-item {';
+	    html += 'display:flex;';
+	    html += 'flex-direction:column;';
+	    html += 'align-items:center;';
+	    html += 'justify-content:center;';
+	    html += 'text-align:center;';
+	    html += 'border:1px solid #ccc;';
+	    html += 'padding:5px;';
+	    html += 'box-sizing:border-box;';
+	    html += 'overflow:hidden;';
+	    html += '}';
+
+	    html += '.qr-item img {';
+	    html += 'width:100px;';
+	    html += 'height:100px;';
+	    html += '}';
+
+	    html += '.qr-item p {';
+	    html += 'margin:4px 0;';
+	    html += 'font-size:12px;';
+	    html += 'word-break:break-word;';
+	    html += '}';
+
+	    html += '@media print {';
+	    html += '.qr-page:last-child {';
+	    html += 'page-break-after:auto;';
+	    html += 'break-after:auto;';
+	    html += '}';
+	    html += '}';
+
+	    html += '</style>';
+	    html += '</head>';
+	    html += '<body>';
+
+	    // Create pages
+	    for (var p = 0; p < selectedQRs.length; p += perPage) {
+
+	        html += '<div class="qr-page">';
+
+	        var pageEnd = Math.min(
+	            p + perPage,
+	            selectedQRs.length
+	        );
+
+	        for (var j = p; j < pageEnd; j++) {
+
+	            var qr = selectedQRs[j];
+
+	            html += '<div class="qr-item">';
+
+	            html += '<img src="' + qr.img + '">';
+
+	            html += '<p><b>' +
+	                escapeQrHtml(qr.machineNo) +
+	                '</b> - ' +
+	                escapeQrHtml(qr.machineName) +
+	                '</p>';
+
+	            html += '<p>' +
+	                escapeQrHtml(qr.section) +
+	                ' - ' +
+	                escapeQrHtml(qr.cell) +
+	                '</p>';
+
+	            html += '</div>';
+	        }
+
+	        html += '</div>';
+	    }
+
+	    html += '</body></html>';
+
+	    // Write document
+	    printWindow.document.open();
+	    printWindow.document.write(html);
+
+	    // Wait for QR images to load
+	    var images = printWindow.document.images;
+	    var pendingImages = 0;
+	    var printStarted = false;
+
+	    function startPrint() {
+
+	        if (printStarted) {
+	            return;
+	        }
+
+	        printStarted = true;
+
+	        printWindow.document.close();
+
+	        setTimeout(function () {
+	            printWindow.focus();
+	            printWindow.print();
+	        }, 300);
+	    }
+
+	    function imageLoaded() {
+
+	        pendingImages--;
+
+	        if (pendingImages === 0) {
+	            startPrint();
+	        }
+	    }
+
+	    // Register image load handlers
+	    for (var k = 0; k < images.length; k++) {
+
+	        if (!images[k].complete) {
+
+	            pendingImages++;
+
+	            images[k].addEventListener(
+	                'load', imageLoaded, { once: true }
+	            );
+
+	            images[k].addEventListener(
+	                'error', imageLoaded, { once: true }
+	            );
+	        }
+	    }
+
+	    // All images loaded or no images to wait for
+	    if (pendingImages === 0) {
+	        startPrint();
+	    }
+
+	});
+
+	function escapeQrHtml(value) {
+
+	    return String(value == null ? '' : value)
+	        .replace(/&/g, '&amp;')
+	        .replace(/</g, '&lt;')
+	        .replace(/>/g, '&gt;')
+	        .replace(/"/g, '&quot;')
+	        .replace(/'/g, '&#39;');
+	}
 
 </script>
 <form id="frmQrCodeGen" name="frmQrCodeGen">
@@ -595,7 +1013,8 @@ jQuery("#btnPrntQRCode").click(function () {
   	<span style="padding-left:10px;"><label class="mandatory-lbl">Sbu-Pbu</label></span> 
   	
   	<span style="margin-left:150px;"><label class="mandatory-lbl">Section</label> </span>
-  	<span style="margin-left:240px;"><label class="mandatory-lbl">Cell</label></span>`
+  	<span style="margin-left:240px;"><label class="mandatory-lbl">Cell</label></span>
+  	<span style="margin-left:260px;"><label >QR Per Page</label></span>
 	</div>
 	</div>
 	<div style="margin-top: 5px">
@@ -610,7 +1029,9 @@ jQuery("#btnPrntQRCode").click(function () {
 				<input id="cmbCellId" name="cmbCellId" value=""  class="easyui-combobox" style="padding-left:20px; width: 290px" />
 			
 			</span>
-			
+			  <span style="margin-left:20px;">
+			 <input type="number" id="txtQrPerPage"  value="6"  min="1" max="50" class="easyui-text"  style="width:55px;" />
+			</span>
 		
 			</div>
 			<div style="margin-top:10px;">
@@ -633,7 +1054,10 @@ jQuery("#btnPrntQRCode").click(function () {
 			<span style="margin-left:20px;" >
 				<input type="button" id="btnPrntQRCode" name="btnPrntQRCode"   class="easyui-button" value="Print QR Code" style="width: 150px" />
 			</span>
+				
+
 			</div>
+			
 			
 			
 

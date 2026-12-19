@@ -281,7 +281,8 @@ function frmclitCal_FuntLocHierarchy_SuccessCallBack(keyIds)
 		reloadCombo("frmclitCal","cmbClitCellid","cellCombo.commonFilter?sectionid="+sectId );
 	     if (keyIds.cellId!="null")
 		setFieldValue('cmbClitCellid',keyIds.cellId);			
-	reloadCombo("frmclitCal","cmbClitShift","shift.commonFilter?frmRfilter=yes&factId="+factId);
+	//reloadCombo("frmclitCal","cmbClitShift","shift.commonFilter?frmRfilter=yes&factId="+factId);
+	reloadCombo("frmclitCal","cmbClitShift","shift.commonFilter?frmRfilter=yes");
 	reloadCombo("frmclitCal","cmbClitEquipment","machineCombo.commonFilter?cellId="+cellId);//+"&flid="+flId);
 	//alert(factId +"factId ");
 	
